@@ -1,0 +1,535 @@
+<!--
+  Blogger Component: Shostakovich - "Waltz No. 2" (Alto Sax part, m.1-36) Piano Roll Visualizer
+  Designed for Blogger with isolated CSS and HTML5 Web Audio API.
+-->
+
+<div class="ssp-app">
+  <style>
+    /* 局部作用域与全局隔离，防止干扰 Blogger 主题 */
+    .ssp-app {
+      --ssp-bg-color: #121319;
+      --ssp-panel-bg: #1a1c24;
+      --ssp-accent-red: #ff3b30;
+      --ssp-accent-gold: #ffcc00;
+      --ssp-accent-cyan: #00d2ff;
+      --ssp-text-main: #f0f2f5;
+      --ssp-text-muted: #8a90a2;
+      --ssp-border-color: #2e3240;
+
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--ssp-text-main);
+      margin: 2em 0;
+    }
+
+    .ssp-app * {
+      box-sizing: border-box;
+    }
+
+    .ssp-container {
+      background: var(--ssp-panel-bg);
+      border: 1px solid var(--ssp-border-color);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .ssp-header {
+      border-bottom: 1px solid var(--ssp-border-color);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .ssp-title {
+      font-size: 1.35rem;
+      color: var(--ssp-text-main);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ssp-badge {
+      font-size: 0.75rem;
+      background: var(--ssp-accent-red);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .ssp-subtitle {
+      font-size: 0.88rem;
+      color: var(--ssp-text-muted);
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+
+    .ssp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      background: rgba(0,0,0,0.25);
+      padding: 12px 16px;
+      border-radius: 8px;
+    }
+
+    .ssp-btn-primary {
+      background: linear-gradient(135deg, var(--ssp-accent-red), #b30000);
+      color: #ffffff !important;
+      border: none;
+      padding: 10px 20px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .ssp-btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.4);
+    }
+
+    .ssp-tempo-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--ssp-text-muted);
+      margin-left: auto;
+    }
+
+    .ssp-tempo-control input[type="range"] {
+      accent-color: var(--ssp-accent-gold);
+      cursor: pointer;
+    }
+
+    .ssp-canvas-card {
+      background: #0f1015;
+      border: 1px solid var(--ssp-border-color);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .ssp-canvas-card h3 {
+      font-size: 0.85rem;
+      color: var(--ssp-text-muted);
+      margin-top: 0;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ssp-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+    }
+
+    .ssp-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ssp-legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+
+    .ssp-canvas-card canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #090a0d;
+      border-radius: 4px;
+    }
+
+    /* 当前 4 小节一页的小节显示 */
+    .ssp-chord-display {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .ssp-chord-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--ssp-border-color);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .ssp-chord-box.active {
+      border-color: var(--ssp-accent-gold);
+      background: rgba(255, 204, 0, 0.1);
+    }
+
+    .ssp-chord-name {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--ssp-accent-gold);
+      margin-bottom: 2px;
+    }
+
+    .ssp-chord-notes {
+      font-size: 0.78rem;
+      color: var(--ssp-text-muted);
+      letter-spacing: 1px;
+    }
+
+    .ssp-foot {
+      font-size: 0.78rem;
+      color: var(--ssp-text-muted);
+      margin: 0;
+    }
+  </style>
+
+  <div class="ssp-container">
+    <div class="ssp-header">
+      <h3 class="ssp-title">
+        American Boy · 乐谱与旋律线可视化
+        <span class="ssp-badge">Комбинация · Em</span>
+      </h3>
+      <p class="ssp-subtitle">群组 Комбинация《American Boy》· 钢琴谱 · 4/4 · E 小调 · 21 小节</p>
+    </div>
+
+    <div class="ssp-controls">
+      <button id="abPlayBtn" class="ssp-btn-primary">
+        <svg id="abPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span id="abPlayText">播放乐谱 (Play Score)</span>
+      </button>
+
+      <div class="ssp-tempo-control" style="margin-left:0">
+        <label for="abTimbre">音色</label>
+        <select id="abTimbre"><option value="piano">钢琴</option><option value="string">弦乐</option></select>
+      </div>
+
+      <div class="ssp-tempo-control">
+        <label for="abBpmSlider">♩ = <span id="abBpmVal">130</span></label>
+        <input type="range" id="abBpmSlider" min="90" max="180" value="130">
+      </div>
+    </div>
+
+    <!-- 当前页 4 个小节（每页 4 小节，共 9 页） -->
+    <div class="ssp-chord-display" id="abBarDisplay"></div>
+
+    <!-- 钢琴卷帘画布 -->
+    <div class="ssp-canvas-card">
+      <h3>
+        琴谱卷帘 (Piano Roll)
+        <div class="ssp-legend">
+          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV0" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-cyan);"></div>右手旋律</label>
+          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV0b" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-gold);"></div>右手和弦</label>
+          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV1" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-red);"></div>左手</label>
+        </div>
+      </h3>
+      <canvas id="abPianoRollCanvas" width="850" height="380"></canvas>
+    </div>
+
+    <p class="ssp-foot">音高和节奏按谱面图片逐小节读出（图片较小，个别音可能有出入）；可勾选/取消右手旋律、右手和弦、左手单独听。第 1–6 小节为引子，第 7 小节起进入主旋律。</p>
+  </div>
+
+  <script>
+    (function() {
+      // 右手：音符 "音名八度:时值"，和弦用 + 连接，时值以八分音符为单位（四分=2），R=休止；每小节 8 单位
+      const RH = [
+        'R:2 G4+B4:2 G4+B4:1 G4+B4:1 E4+G4:2',            // 1
+        'G4+B4:2 G4+B4:2 G4+B4:1 E4:1 D4:2',              // 2
+        'D4+F#4:4 D#4+F#4+A4:4',                          // 3
+        'R:2 G4+B4:2 G4+B4:1 G4+B4:1 E4+G4:2',            // 4
+        'G4+B4:2 G4+B4:2 G4+B4:1 E4:1 D4:2',              // 5
+        'D4+F#4:4 D#4+F#4+A4:4',                          // 6
+        'E4:2 B4:2 E4:3 B4:1',                            // 7
+        'A4:1 G4:1 F#4:1 E4:1 G4:2 E4:2',                 // 8
+        'E4:2 B4:1 A4:1 B4:2 B4:1 D5:1',                  // 9
+        'C5:1 B4:1 A4:1 G4:1 B4:4',                       // 10
+        'E4:2 B4:1 A4:1 B4:3 B4:1',                       // 11
+        'A4:1 G4:1 F#4:1 E4:1 G4:2 E4:2',                 // 12
+        'G4:1 F#4:1 E4:1 G4:1 D4:1 B4:2 B4:1',            // 13
+        'D5:1 C5:1 B4:1 A4:1 B4:4',                       // 14
+        'E4:2 E4:2 E4:2 B3:2',                            // 15
+        'G4:2 F#4:1 E4:1 F#4:2 B3:2',                     // 16
+        'A4:2 A4:2 A4:2 E4:2',                            // 17
+        'E4:1 E4:1 F#4:1 G4:1 E4:4',                      // 18
+        'E4:2 E4:2 E4:2 B3:2',                            // 19
+        'G4:2 F#4:1 E4:1 F#4:2 B3:2',                     // 20
+        'A4:2 A4:2 A4:2 E4:2'                             // 21
+      ];
+      // 左手：每小节两个半小节，[低音根音, 半小节时值] 之一；'-' 为休止；pat 为 低-高-低-高 八分音符
+      const LH_ROOT = { E:40, B:47, A:45, G:43, C:48, b:35 };  // b = B1
+      const LH = [
+        ['-','-'], ['h:B2','h:D3'], ['h:A','h:B'], ['-','-'], ['h:B2','h:D3'], ['h:A','h:B'],
+        ['E','E'], ['B','E'], ['E','G'], ['A','B'], ['E','E'], ['B','C'], ['C','G'], ['A','B'],
+        ['E','E'], ['E','b'], ['A','A'], ['E','E'], ['E','E'], ['E','b'], ['A','A']
+      ];
+      const CHORD_TXT = ['Em','Em','Am · B7','Em','Em','Am · B7','Em','B7 · Em','Em · G','Am · B7','Em',
+                         'B7 · C','C · G','Am · B7','Em','Em · B7','Am','Em','Em','Em · B7','Am'];
+
+      const SPB = 8, BPP = 4, PAGE = SPB * BPP;
+      const TOTAL_BARS = RH.length;           // 21
+      const TOTAL = TOTAL_BARS * SPB;
+      const PAGES = Math.ceil(TOTAL_BARS / BPP);
+      const BASE = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+      const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+      const VCOL = ['#00d2ff', '#ffcc00', '#ff3b30'];
+
+      function parseNote(n) {
+        const m = /^([A-G])(#)?(\d)$/.exec(n);
+        return (parseInt(m[3],10)+1)*12 + BASE[m[1]] + (m[2] ? 1 : 0);
+      }
+
+      const events = [];
+      function add(v, midi, start, dur, g) {
+        events.push({ v:v, midi:midi, start:start, dur:dur, g:g, bar:Math.floor(start/SPB), hand: v === 2 ? 1 : 0 });
+      }
+      RH.forEach((bar, b) => {
+        let pos = b * SPB;
+        bar.split(' ').forEach(tok => {
+          const p = tok.split(':'), d = parseInt(p[1],10);
+          if (p[0] !== 'R') {
+            const ns = p[0].split('+');
+            ns.forEach(n => add(ns.length > 1 ? 1 : 0, parseNote(n), pos, d, ns.length > 1 ? 0.075 : 0.16));
+          }
+          pos += d;
+        });
+      });
+      // 左手：低音 + 八度，低-高-低-高 八分音符
+      const HALF_NOTE = { 'h:B2':47, 'h:D3':50 };
+      LH.forEach((bar, b) => {
+        bar.forEach((x, half) => {
+          const start = b * SPB + half * 4;
+          if (x === '-') return;
+          if (x.indexOf('h:') === 0) {
+            let midi = HALF_NOTE[x];
+            if (!midi) midi = LH_ROOT[x.slice(2)];   // 'h:A' -> A2, 'h:B' -> B2
+            add(2, midi, start, 4, 0.11);
+          } else {
+            const r = LH_ROOT[x];
+            [r, r+12, r, r+12].forEach((m, i) => add(2, m, start + i, 1, 0.1));
+          }
+        });
+      });
+      const eventAt = {};
+      events.forEach(e => { (eventAt[e.start] = eventAt[e.start] || []).push(e); });
+
+      const muted = [false, false];   // [右手, 左手]
+      const rhParts = { 0: true, 1: true };   // 右手旋律 / 右手和弦 单独开关
+      let timbre = 'piano';
+      let audioCtx = null, master = null, isPlaying = false;
+      let currentStep = 0, nextNoteTime = 0, timerID = null, bpm = 130;
+      let visualQueue = [], activeStep = -1;
+
+      function off(ev) {
+        if (ev.hand === 1) return muted[1];
+        return muted[0] || !rhParts[ev.v];
+      }
+      function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+      const PARTIALS = [1,2,3,4,5,6], PAMPS = [1.0,0.55,0.28,0.16,0.08,0.04];
+      function playPiano(freq, when, dur, gv) {
+        const end = when + dur * 0.96, rel = 0.18;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(Math.min(6000, 1200 + freq * 3), when);
+        f.connect(master);
+        PARTIALS.forEach((k, i) => {
+          const fr = freq * k;
+          if (fr > 9000) return;
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(fr, when);
+          const peak = gv * 0.7 * PAMPS[i];
+          const atEnd = peak * (0.45 / (1 + 0.8 * i));
+          g.gain.setValueAtTime(0.0001, when);
+          g.gain.linearRampToValueAtTime(peak, when + 0.008);
+          g.gain.exponentialRampToValueAtTime(Math.max(atEnd, 0.0002), end);
+          g.gain.exponentialRampToValueAtTime(0.0001, end + rel);
+          o.connect(g); g.connect(f);
+          o.start(when); o.stop(end + rel + 0.05);
+        });
+      }
+      function playString(freq, when, dur, gv) {
+        const end = when + dur * 0.97;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(Math.min(4200, 900 + freq * 4), when);
+        f.Q.setValueAtTime(0.7, when);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.linearRampToValueAtTime(gv * 0.8, when + 0.03);
+        g.gain.setValueAtTime(gv * 0.7, Math.max(when + 0.04, end - 0.05));
+        g.gain.linearRampToValueAtTime(0.0001, end + 0.06);
+        [-6, 6].forEach(d => {
+          const o = audioCtx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(freq, when);
+          o.detune.setValueAtTime(d, when);
+          o.connect(f);
+          o.start(when); o.stop(end + 0.1);
+        });
+        f.connect(g); g.connect(master);
+      }
+
+      function scheduler() {
+        const stepDur = 60 / bpm / 2;
+        while (nextNoteTime < audioCtx.currentTime + 0.12) {
+          (eventAt[currentStep] || []).forEach(ev => {
+            if (off(ev)) return;
+            const fn = timbre === 'piano' ? playPiano : playString;
+            fn(midiToFreq(ev.midi), nextNoteTime, ev.dur * stepDur, ev.g);
+          });
+          visualQueue.push({ step: currentStep, time: nextNoteTime });
+          nextNoteTime += stepDur;
+          currentStep = (currentStep + 1) % TOTAL;
+        }
+        timerID = setTimeout(scheduler, 25);
+      }
+
+      // ---------- 小节显示 ----------
+      const barDisplay = document.getElementById('abBarDisplay');
+      let shownPage = -1, shownActiveBar = -1;
+      function renderBars(page) {
+        let h = '';
+        for (let i = 0; i < BPP; i++) {
+          const b = page * BPP + i;
+          if (b >= TOTAL_BARS) { h += '<div class="ssp-chord-box" style="visibility:hidden"></div>'; continue; }
+          h += '<div class="ssp-chord-box" data-bar="' + b + '"><div class="ssp-chord-name">' + CHORD_TXT[b] +
+               '</div><div class="ssp-chord-notes">第 ' + (b+1) + ' 小节' + (b < 6 ? ' · 引子' : '') + '</div></div>';
+        }
+        barDisplay.innerHTML = h;
+        shownPage = page; shownActiveBar = -1;
+      }
+      function setActiveBar(bar) {
+        if (bar === shownActiveBar) return;
+        shownActiveBar = bar;
+        Array.prototype.forEach.call(barDisplay.children, el => {
+          el.classList.toggle('active', parseInt(el.getAttribute('data-bar'),10) === bar);
+        });
+      }
+
+      // ---------- 钢琴卷帘 ----------
+      const canvas = document.getElementById('abPianoRollCanvas');
+      const ctx = canvas.getContext('2d');
+      const MIN_MIDI = 34, MAX_MIDI = 76;
+
+      function drawPianoRoll() {
+        const w = canvas.width, h = canvas.height, L = 34;
+        const rows = MAX_MIDI - MIN_MIDI + 1, rowH = h / rows;
+        const gridW = w - L, stepW = gridW / PAGE;
+
+        if (audioCtx && isPlaying) {
+          const now = audioCtx.currentTime;
+          while (visualQueue.length && visualQueue[0].time <= now) activeStep = visualQueue.shift().step;
+        }
+        const activeBar = activeStep >= 0 ? Math.floor(activeStep / SPB) : 0;
+        const page = Math.floor(activeBar / BPP);
+        const pageStart = page * PAGE;
+        if (page !== shownPage) renderBars(page);
+        setActiveBar(activeStep >= 0 ? activeBar : -1);
+
+        ctx.clearRect(0, 0, w, h);
+        const yOf = m => h - (m - MIN_MIDI + 1) * rowH;
+
+        for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
+          const pc = m % 12, y = yOf(m);
+          ctx.fillStyle = [1,3,6,8,10].indexOf(pc) !== -1 ? '#0b0c10' : '#12141b';
+          ctx.fillRect(L, y, gridW, rowH);
+          if (pc === 0 || pc === 4 || pc === 7) {
+            ctx.fillStyle = '#8a90a2'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(NAMES[pc] + (Math.floor(m/12) - 1), 4, y + rowH - 1);
+          }
+          if (pc === 0) {
+            ctx.strokeStyle = '#2b3042'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(L, y + rowH); ctx.lineTo(w, y + rowH); ctx.stroke();
+          }
+        }
+        for (let s = 0; s <= PAGE; s++) {
+          const x = L + s * stepW;
+          if (s % SPB === 0) { ctx.strokeStyle = '#3b4055'; ctx.lineWidth = 2; }
+          else if (s % 2 === 0) { ctx.strokeStyle = '#232736'; ctx.lineWidth = 1; }
+          else { ctx.strokeStyle = '#171a24'; ctx.lineWidth = 1; }
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          if (s % SPB === 0 && s < PAGE && page * BPP + s / SPB < TOTAL_BARS) {
+            ctx.fillStyle = '#8a90a2'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('m.' + (page * BPP + s / SPB + 1), x + 4, 11);
+          }
+        }
+        events.forEach(ev => {
+          if (ev.start < pageStart || ev.start >= pageStart + PAGE) return;
+          const x = L + (ev.start - pageStart) * stepW + 1;
+          const y = yOf(ev.midi), nw = ev.dur * stepW - 2;
+          const on = isPlaying && activeStep >= ev.start && activeStep < ev.start + ev.dur;
+          ctx.globalAlpha = off(ev) ? 0.15 : 1;
+          ctx.fillStyle = on ? '#ffffff' : VCOL[ev.v];
+          ctx.fillRect(x, y + 1, nw, Math.max(rowH - 2, 3));
+        });
+        ctx.globalAlpha = 1;
+        if (isPlaying && activeStep >= pageStart && activeStep < pageStart + PAGE) {
+          const cx = L + (activeStep - pageStart) * stepW;
+          ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx, 0, stepW, h);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(cx, 0, 2, h);
+        }
+        requestAnimationFrame(drawPianoRoll);
+      }
+
+      // ---------- 控制 ----------
+      const playBtn = document.getElementById('abPlayBtn');
+      playBtn.addEventListener('click', () => {
+        initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          master = audioCtx.createGain();
+          master.gain.setValueAtTime(1, audioCtx.currentTime);
+          master.connect(audioCtx.destination);
+          visualQueue = []; activeStep = -1; currentStep = 0;
+          nextNoteTime = audioCtx.currentTime + 0.05;
+          scheduler();
+          playBtn.style.background = 'linear-gradient(135deg, #4cd964, #2b8a3e)';
+          document.getElementById('abPlayText').innerText = '停止 (Stop)';
+        } else {
+          clearTimeout(timerID);
+          if (master) {
+            master.gain.cancelScheduledValues(audioCtx.currentTime);
+            master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+          }
+          visualQueue = []; activeStep = -1;
+          playBtn.style.background = 'linear-gradient(135deg, var(--ssp-accent-red), #b30000)';
+          document.getElementById('abPlayText').innerText = '播放乐谱 (Play Score)';
+        }
+      });
+      document.getElementById('abBpmSlider').addEventListener('input', e => {
+        bpm = parseInt(e.target.value, 10);
+        document.getElementById('abBpmVal').innerText = bpm;
+      });
+      document.getElementById('abTimbre').addEventListener('change', e => { timbre = e.target.value; });
+      document.getElementById('abV0').addEventListener('change', e => { rhParts[0] = e.target.checked; });
+      document.getElementById('abV0b').addEventListener('change', e => { rhParts[1] = e.target.checked; });
+      document.getElementById('abV1').addEventListener('change', e => { muted[1] = !e.target.checked; });
+
+      renderBars(0);
+      drawPianoRoll();
+    })();
+  </script>
+</div>
