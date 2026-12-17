@@ -1,0 +1,344 @@
+
+<!-- Blogger：无需言语 · Solo Piano -->
+<style>
+#brass-fanfare-player{
+width:100%;max-width:520px;margin:25px auto;padding:26px;
+box-sizing:border-box;border-radius:22px;
+background:radial-gradient(circle at 50% 0%,#39364c,#211d30 55%,#10111d);
+color:#f5eee9;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+border:1px solid rgba(255,255,255,.15);
+box-shadow:0 20px 55px rgba(0,0,0,.35)
+}
+#brass-fanfare-player *{box-sizing:border-box}
+#brass-fanfare-player .rp-kicker{
+color:#d5b8a1;font-size:10px;letter-spacing:4px
+}
+#brass-fanfare-player h2{margin:10px 0 5px;font-size:27px;color:#fff}
+#brass-fanfare-player .rp-sub{font-size:12px;color:#c5b9c4}
+#brass-fanfare-player .rp-art{
+height:145px;margin:25px 0;display:flex;
+align-items:center;justify-content:center;gap:7px;
+overflow:hidden;border-radius:14px;
+background:linear-gradient(135deg,#29283c,#443746)
+}
+#brass-fanfare-player .rp-bar{
+width:7px;height:18px;border-radius:10px;
+background:linear-gradient(to top,#897a9f,#e8d4c6);opacity:.65
+}
+#brass-fanfare-player.rp-playing .rp-bar{
+animation:piano-wave 1s ease-in-out infinite alternate
+}
+#brass-fanfare-player .rp-bar:nth-child(2n){animation-delay:.2s}
+#brass-fanfare-player .rp-bar:nth-child(3n){animation-delay:.4s}
+@keyframes piano-wave{to{height:75px;opacity:1}}
+#brass-fanfare-player .rp-buttons{display:flex;gap:10px}
+#brass-fanfare-player button{
+flex:1;padding:13px 10px;border:0;border-radius:11px;
+cursor:pointer;font-size:13px;font-weight:bold;
+background:#d5b8a1;color:#251c22
+}
+#brass-fanfare-player button.rp-stop{
+background:#39364c;color:#fff
+}
+#brass-fanfare-player button:active{transform:scale(.97)}
+#brass-fanfare-player button:focus-visible{
+outline:2px solid #e8d4c6;outline-offset:3px
+}
+#brass-fanfare-player .rp-status{
+margin-top:15px;color:#d5b8a1;font-size:11px;min-height:16px
+}
+#brass-fanfare-player .rp-info{
+margin-top:23px;padding-top:18px;
+border-top:1px solid #ffffff22;
+display:grid;grid-template-columns:1fr 1fr;gap:17px
+}
+#brass-fanfare-player .rp-label{
+font-size:10px;color:#b4a9b7;letter-spacing:1px
+}
+#brass-fanfare-player .rp-value{font-size:15px;margin-top:5px}
+#brass-fanfare-player .rp-footer{
+margin-top:20px;font-size:11px;line-height:1.8;color:#a99eac
+}
+@media(max-width:400px){
+#brass-fanfare-player{padding:18px}
+#brass-fanfare-player h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+#brass-fanfare-player.rp-playing .rp-bar{
+animation:none;height:45px
+}
+}
+</style>
+
+<div id="brass-fanfare-player">
+  <div class="rp-kicker">PIANO · ПЕСНЯ БЕЗ СЛОВ</div>
+  <h2>无需言语</h2>
+  <div class="rp-sub">俄罗斯抒情钢琴 · Solo Piano</div>
+
+  <div class="rp-art" id="brass-art"></div>
+
+  <div class="rp-buttons">
+    <button class="rp-play" type="button">▶ 播放</button>
+    <button class="rp-stop" type="button">■ 停止</button>
+  </div>
+
+  <div class="rp-status">READY · 点击播放聆听钢琴曲</div>
+
+  <div class="rp-info">
+    <div><div class="rp-label">KEY</div><div class="rp-value">C Minor</div></div>
+    <div><div class="rp-label">TEMPO</div><div class="rp-value">76 BPM</div></div>
+    <div><div class="rp-label">TIME SIGNATURE</div><div class="rp-value">4 / 4</div></div>
+    <div><div class="rp-label">INSTRUMENT</div><div class="rp-value">Solo Piano</div></div>
+  </div>
+
+  <div class="rp-footer">
+    原创抒情钢琴作品 · 无需言语<br>
+    右手原创旋律 · 左手分解和弦 · 深沉低音 · 自然延音<br>
+    点击播放后循环演奏，点击停止即可结束。
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('brass-fanfare-player');
+  if(!root || root.dataset.initialized)return;
+  root.dataset.initialized='true';
+
+  var art=root.querySelector('#brass-art');
+  for(var i=0;i<16;i++){
+    var d=document.createElement('div');
+    d.className='rp-bar';
+    art.appendChild(d);
+  }
+
+  var playBtn=root.querySelector('.rp-play');
+  var stopBtn=root.querySelector('.rp-stop');
+  var status=root.querySelector('.rp-status');
+
+  var audio=null,timer=null;
+  var step=0,nextTime=0,playing=false;
+  var bpm=76;
+  var stepTime=60/bpm/4;
+  var totalSteps=128;
+
+  // 《无需言语》全新原创 C 小调旋律
+  var mel=[
+    [0,'G4',6],[6,'C5',2],[8,'Eb5',6],[14,'D5',2],
+    [16,'C5',4],[20,'Bb4',4],[24,'G4',8],
+
+    [32,'Eb4',4],[36,'G4',4],[40,'Bb4',6],[46,'G4',2],
+    [48,'Ab4',4],[52,'G4',4],[56,'F4',4],[60,'Eb4',4],
+
+    [64,'G4',6],[70,'C5',2],[72,'Eb5',4],[76,'F5',4],
+    [80,'Eb5',4],[84,'C5',4],[88,'Bb4',4],[92,'G4',4],
+
+    [96,'Ab4',4],[100,'Bb4',4],[104,'C5',6],[110,'Bb4',2],
+    [112,'G4',4],[116,'F4',4],[120,'Eb4',4],[124,'G4',4],
+
+    [128,'C5',6],[134,'Eb5',2],[136,'G5',6],[142,'F5',2],
+    [144,'Eb5',4],[148,'D5',4],[152,'C5',8],
+
+    [160,'Bb4',4],[164,'C5',4],[168,'Eb5',6],[174,'C5',2],
+    [176,'Bb4',4],[180,'Ab4',4],[184,'G4',8],
+
+    [192,'Ab4',4],[196,'G4',4],[200,'F4',4],[204,'Eb4',4],
+    [208,'G4',4],[212,'Bb4',4],[216,'C5',8],
+
+    [224,'Eb5',4],[228,'D5',4],[232,'C5',4],[236,'Bb4',4],
+    [240,'G4',4],[244,'Eb4',4],[248,'C4',8]
+  ];
+
+  var melAt={};
+  mel.forEach(function(m){melAt[m[0]]=m});
+
+  // 左手和弦：C 小调
+  var chords={
+    Cm:['C3','Eb3','G3'],
+    Ab:['Ab2','C3','Eb3'],
+    Eb:['Eb3','G3','Bb3'],
+    Bb:['Bb2','D3','F3'],
+    Fm:['F2','Ab2','C3'],
+    G:['G2','B2','D3']
+  };
+
+  var barChord=[
+    'Cm','Ab','Eb','Bb',
+    'Cm','Ab','Fm','G'
+  ];
+
+  var bassNote={
+    Cm:'C2',
+    Ab:'Ab2',
+    Eb:'Eb2',
+    Bb:'Bb1',
+    Fm:'F2',
+    G:'G2'
+  };
+
+  var fifthNote={
+    Cm:'G2',
+    Ab:'Eb3',
+    Eb:'Bb2',
+    Bb:'F2',
+    Fm:'C3',
+    G:'D3'
+  };
+
+  var names={
+    C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,
+    E:4,F:5,'F#':6,Gb:6,G:7,
+    'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11
+  };
+
+  function freq(n){
+    var m=n.match(/^([A-G][#b]?)(-?\d)$/);
+    if(!m)return 440;
+    var midi=names[m[1]]+(Number(m[2])+1)*12;
+    return 440*Math.pow(2,(midi-69)/12);
+  }
+
+  // 钢琴音色合成器：基音 + 泛音 + 击弦衰减
+  function piano(note,t,dur,vol){
+    var f=freq(note);
+
+    var partials=[
+      [1,1],
+      [2,0.48],
+      [3,0.20],
+      [4,0.10],
+      [5,0.045],
+      [6,0.02]
+    ];
+
+    partials.forEach(function(p,i){
+      var o=audio.createOscillator();
+      var g=audio.createGain();
+
+      o.type='sine';
+      o.frequency.value=f*p[0]*(1+0.00012*p[0]*p[0]);
+
+      var peak=vol*p[1];
+
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(
+        peak,t+0.008
+      );
+
+      g.gain.exponentialRampToValueAtTime(
+        Math.max(0.0001,peak*0.38),
+        t+0.22+i*0.015
+      );
+
+      g.gain.setTargetAtTime(
+        0.0001,
+        t+Math.max(0.24,dur),
+        0.38+i*0.025
+      );
+
+      o.connect(g);
+      g.connect(audio.destination);
+
+      o.start(t);
+      o.stop(t+dur+2.0);
+    });
+  }
+
+  // 音乐调度
+  function schedule(){
+    while(nextTime<audio.currentTime+0.12){
+      var s=step%totalSteps;
+      var bar=Math.floor(s/16);
+      var pos=s%16;
+      var t=nextTime;
+      var c=barChord[bar];
+
+      // 右手主旋律
+      if(melAt[s]){
+        var m=melAt[s];
+        piano(
+          m[1],
+          t,
+          m[2]*stepTime*.94,
+          .17
+        );
+      }
+
+      // 左手低音
+      if(pos===0){
+        piano(bassNote[c],t,.85,.13);
+      }
+
+      if(pos===8){
+        piano(fifthNote[c],t,.65,.09);
+      }
+
+      // 左手分解和弦
+      if(pos===0){
+        piano(chords[c][0],t,.65,.065);
+      }
+
+      if(pos===4){
+        piano(chords[c][1],t,.55,.055);
+      }
+
+      if(pos===8){
+        piano(chords[c][2],t,.55,.06);
+      }
+
+      if(pos===12){
+        piano(chords[c][1],t,.5,.045);
+      }
+
+      nextTime+=stepTime;
+      step++;
+    }
+  }
+
+  async function start(){
+    if(playing)return;
+
+    try{
+      if(!audio){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC){
+          status.textContent='当前浏览器不支持 Web Audio';
+          return;
+        }
+        audio=new AC();
+      }
+
+      await audio.resume();
+
+      playing=true;
+      root.classList.add('rp-playing');
+      playBtn.textContent='正在播放';
+      status.textContent='PLAYING · SOLO PIANO';
+
+      step=0;
+      nextTime=audio.currentTime+.08;
+
+      clearInterval(timer);
+      timer=setInterval(schedule,25);
+
+    }catch(e){
+      status.textContent='无法启动音频，请检查浏览器设置';
+    }
+  }
+
+  function stop(){
+    playing=false;
+    clearInterval(timer);
+    timer=null;
+
+    if(audio)audio.suspend();
+
+    root.classList.remove('rp-playing');
+    playBtn.textContent='▶ 播放';
+    status.textContent='STOPPED · 点击播放重新开始';
+    step=0;
+  }
+
+  playBtn.addEventListener('click',start);
+  stopBtn.addEventListener('click',stop);
+})();
+</script>
