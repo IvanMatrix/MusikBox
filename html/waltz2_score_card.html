@@ -205,10 +205,10 @@
   <div class="ssp-container">
     <div class="ssp-header">
       <h3 class="ssp-title">
-        Waltz No. 2 · 乐谱与旋律线可视化
-        <span class="ssp-badge">3/4 · Alto Sax</span>
+        Waltz No. 2 · 弦乐三重奏可视化
+        <span class="ssp-badge">3/4 · String Trio</span>
       </h3>
-      <p class="ssp-subtitle">肖斯塔科维奇《爵士乐团第二组曲》· 中音萨克斯分谱 第 1–36 小节</p>
+      <p class="ssp-subtitle">肖斯塔科维奇《第二圆舞曲》· 小提琴 / 中提琴 / 大提琴 · C 小调（实际音高）· 40 小节</p>
     </div>
 
     <div class="ssp-controls">
@@ -217,9 +217,14 @@
         <span id="abPlayText">播放乐谱 (Play Score)</span>
       </button>
 
+      <div class="ssp-tempo-control" style="margin-left:0">
+        <label for="abTimbre">音色</label>
+        <select id="abTimbre"><option value="piano">钢琴</option><option value="string">弦乐</option></select>
+      </div>
+
       <div class="ssp-tempo-control">
-        <label for="abBpmSlider">♩ = <span id="abBpmVal">120</span></label>
-        <input type="range" id="abBpmSlider" min="80" max="160" value="120">
+        <label for="abBpmSlider">♩ = <span id="abBpmVal">170</span></label>
+        <input type="range" id="abBpmSlider" min="100" max="240" value="170">
       </div>
     </div>
 
@@ -231,350 +236,281 @@
       <h3>
         琴谱卷帘 (Piano Roll)
         <div class="ssp-legend">
-          <div class="ssp-legend-item"><div class="ssp-legend-color" style="background: var(--ssp-accent-cyan);"></div>萨克斯旋律（记谱音高）</div>
+          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV0" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-cyan);"></div>小提琴</label>
+          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV1" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-gold);"></div>中提琴</label>
+          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV2" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-red);"></div>大提琴</label>
         </div>
       </h3>
-      <canvas id="abPianoRollCanvas" width="850" height="260"></canvas>
+      <canvas id="abPianoRollCanvas" width="850" height="380"></canvas>
     </div>
 
-    <p class="ssp-foot">音名取自谱面标注，节奏按谱面推读；第 37 小节之后谱面未标音名，暂未收录。播放为记谱音高（中音萨克斯实际发音比记谱低大六度）。</p>
+    <p class="ssp-foot">可勾选/取消各声部单独听。前 4 小节引子、各声部分工（中提琴旋律 → 三声部齐奏）按总谱读出；伴奏和声与齐奏八度为据旋律推断，非逐音还原。</p>
   </div>
 
   <script>
     (function() {
-      // 《Waltz No. 2》中音萨克斯分谱 m.1-36
-      // 每个音符 "音名八度:时值"，时值以八分音符为单位（四分音符=2，二分=4，附点二分=6），R = 休止
-      // 每小节共 6 个八分音符单位 (3/4)
+      // 旋律：中音萨克斯谱 m.1-36（记谱音高）→ 转为实际音高（低大六度，C 小调）
+      // 音符 "音名八度:时值"，时值单位为八分音符，R 为休止，每小节 6 单位
       const SCORE = [
-        /* m.1  */ 'E5:6',
-        /* m.2  */ 'C5:4 B4:2',
-        /* m.3  */ 'A4:6',
-        /* m.4  */ 'A4:2 B4:2 C5:2',
-        /* m.5  */ 'A4:2 C5:2 E5:2',
-        /* m.6  */ 'F5:6',
-        /* m.7  */ 'E5:6',
-        /* m.8  */ 'D5:6',
-
-        /* m.9  */ 'D5:6',
-        /* m.10 */ 'B4:4 A4:2',
-        /* m.11 */ 'G#4:6',
-        /* m.12 */ 'E4:2 G#4:2 B4:2',
-        /* m.13 */ 'G#4:2 B4:2 D5:2',
-        /* m.14 */ 'E5:6',
-        /* m.15 */ 'F5:4 D#5:2',
-        /* m.16 */ 'E5:6',
-
-        /* m.17 */ 'C5:6',
-        /* m.18 */ 'B4:4 A4:2',
-        /* m.19 */ 'G4:4 F4:2',
-        /* m.20 */ 'D4:6',
-        /* m.21 */ 'B4:4 A4:2',
-        /* m.22 */ 'G4:6',
-        /* m.23 */ 'G4:6',
-        /* m.24 */ 'R:2 C5:2 D5:2',
-
-        /* m.25 */ 'E5:2 E5:1 D5:1 E5:1 F5:1',
-        /* m.26 */ 'D5:2 D5:1 C5:1 D5:1 E5:1',
-        /* m.27 */ 'C5:2 E5:2 R:2',
-        /* m.28 */ 'R:2 C5:2 D5:2',
-        /* m.29 */ 'E5:2 E5:1 D5:1 E5:1 F5:1',
-        /* m.30 */ 'D5:2 D5:1 C5:1 D5:1 E5:1',
-        /* m.31 */ 'C5:2 E5:2 R:2',
-        /* m.32 */ 'R:2 A4:2 B4:2',
-
-        /* m.33 */ 'C5:2 C5:1 B4:1 C5:1 D5:1',
-        /* m.34 */ 'B4:2 B4:1 A4:1 B4:1 C5:1',
-        /* m.35 */ 'A4:2 R:4',
-        /* m.36 */ 'R:6'
+        'E5:6','C5:4 B4:2','A4:6','A4:2 B4:2 C5:2','A4:2 C5:2 E5:2','F5:6','E5:6','D5:6',
+        'D5:6','B4:4 A4:2','G#4:6','E4:2 G#4:2 B4:2','G#4:2 B4:2 D5:2','E5:6','F5:4 D#5:2','E5:6',
+        'C5:6','B4:4 A4:2','G4:4 F4:2','D4:6','B4:4 A4:2','G4:6','G4:6','R:2 C5:2 D5:2',
+        'E5:2 E5:1 D5:1 E5:1 F5:1','D5:2 D5:1 C5:1 D5:1 E5:1','C5:2 E5:2 R:2','R:2 C5:2 D5:2',
+        'E5:2 E5:1 D5:1 E5:1 F5:1','D5:2 D5:1 C5:1 D5:1 E5:1','C5:2 E5:2 R:2','R:2 A4:2 B4:2',
+        'C5:2 C5:1 B4:1 C5:1 D5:1','B4:2 B4:1 A4:1 B4:1 C5:1','A4:2 R:4','R:6'
       ];
+      // 每个旋律小节的和声（推断）
+      const CH = ['Cm','Cm','Cm','Cm','Cm','Cm','Cm','Fm','Fm','Fm','G7','G7','G7','Cm','G7','Cm',
+                  'Ab','G7','Fm','Fm','G7','Cm','Cm','Cm','Cm','Fm','Cm','Cm','Cm','Fm','Cm','G7','Cm','G7','Cm','Cm'];
+      // vl/al/cl: 小提琴/中提琴/大提琴第一拍低音（隔小节交替），vu/au/cu: 后两拍和弦音
+      const CHORD = {
+        Cm: { vl:[60,55], vu:67, al:[60,55], au:63, cl:[48,43], cu:51 },
+        Fm: { vl:[65,60], vu:68, al:[53,48], au:60, cl:[41,48], cu:56 },
+        G7: { vl:[62,55], vu:71, al:[55,50], au:65, cl:[43,50], cu:47 },
+        Ab: { vl:[56,63], vu:72, al:[56,51], au:63, cl:[44,51], cu:48 }
+      };
 
-      const STEPS_PER_BAR = 6;
-      const BARS_PER_PAGE = 4;
-      const PAGE_STEPS = STEPS_PER_BAR * BARS_PER_PAGE;
-      const TOTAL_BARS = SCORE.length;
-      const TOTAL_STEPS = TOTAL_BARS * STEPS_PER_BAR;
-      const MF_FROM_BAR = 32; // 谱面 m.1 为 p，m.32 起为 mf
-
-      const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+      const SPB = 6, BPP = 4, PAGE = SPB * BPP;
+      const INTRO = 4;                       // 引子 4 小节
+      const TOTAL_BARS = INTRO + SCORE.length; // 40
+      const TOTAL = TOTAL_BARS * SPB;
+      const TUTTI_FROM = 20;                 // 第 21 小节起三声部齐奏（八度）
+      const BASE = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
       const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+      const VCOL = ['#00d2ff', '#ffcc00', '#ff3b30'];
+      const VNAME = ['小提琴','中提琴','大提琴'];
 
-      function parseNote(name) {
-        const m = /^([A-G])(#|b)?(\d)$/.exec(name);
-        const acc = m[2] === '#' ? 1 : (m[2] === 'b' ? -1 : 0);
-        return (parseInt(m[3], 10) + 1) * 12 + BASE[m[1]] + acc;
+      function parseNote(n) {
+        const m = /^([A-G])(#)?(\d)$/.exec(n);
+        return (parseInt(m[3],10)+1)*12 + BASE[m[1]] + (m[2] ? 1 : 0) - 9; // 实际音高
       }
 
-      // 展开成事件列表
       const events = [];
-      const eventAt = {};
-      let cursor = 0;
-      SCORE.forEach((bar, b) => {
-        bar.split(' ').forEach(tok => {
-          const parts = tok.split(':');
-          const dur = parseInt(parts[1], 10);
-          if (parts[0] !== 'R') {
-            const ev = {
-              midi: parseNote(parts[0]),
-              label: parts[0].replace(/\d/, ''),
-              name: parts[0],
-              start: cursor,
-              dur: dur,
-              bar: b
-            };
-            events.push(ev);
-            eventAt[cursor] = ev;
-          }
-          cursor += dur;
-        });
-      });
+      const barNames = [];
+      function add(v, midi, start, dur, g) {
+        events.push({ v:v, midi:midi, start:start, dur:dur, g:g, bar:Math.floor(start/SPB) });
+      }
+      function acc(v, low, up, t, g) {
+        add(v, low[t % 2], t*SPB, 2, g);
+        add(v, up, t*SPB+2, 1, g*0.9);
+        add(v, up, t*SPB+4, 1, g*0.9);
+      }
 
-      let audioCtx = null;
-      let master = null;
-      let isPlaying = false;
-      let currentStep = 0;
-      let nextNoteTime = 0;
-      let timerID = null;
-      let bpm = 120;
-      let visualQueue = [];
-      let activeStep = -1;
+      // 伴奏
+      for (let t = 0; t < TOTAL_BARS; t++) {
+        const c = CHORD[t < INTRO ? 'Cm' : CH[t - INTRO]];
+        if (t < INTRO) {
+          acc(0, c.vl, c.vu, t, 0.12);
+          acc(1, c.al, c.au, t, 0.12);
+          acc(2, c.cl, c.cu, t, 0.14);
+        } else if (t < TUTTI_FROM) {
+          acc(0, c.vl, c.vu, t, 0.075);
+          acc(2, c.cl, c.cu, t, 0.09);
+        }
+      }
+      // 旋律
+      SCORE.forEach((bar, b) => {
+        const t = b + INTRO;
+        let pos = t * SPB;
+        const names = [];
+        bar.split(' ').forEach(tok => {
+          const p = tok.split(':'), d = parseInt(p[1],10);
+          if (p[0] !== 'R') {
+            const m = parseNote(p[0]);
+            names.push(NAMES[m % 12]);
+            if (t < TUTTI_FROM) add(1, m, pos, d, 0.17);
+            else { add(0, m+12, pos, d, 0.11); add(1, m, pos, d, 0.11); add(2, m-12, pos, d, 0.11); }
+          }
+          pos += d;
+        });
+        barNames[t] = names.join(' ');
+      });
+      const eventAt = {};
+      events.forEach(e => { (eventAt[e.start] = eventAt[e.start] || []).push(e); });
+
+      const muted = [false, false, false];
+      let timbre = 'piano';
+      let audioCtx = null, master = null, isPlaying = false;
+      let currentStep = 0, nextNoteTime = 0, timerID = null, bpm = 170;
+      let visualQueue = [], activeStep = -1;
 
       function initAudio() {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
+      function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-      function midiToFreq(midi) {
-        return 440 * Math.pow(2, (midi - 69) / 12);
+      // 钢琴音色
+      const PARTIALS = [1,2,3,4,5,6], PAMPS = [1.0,0.55,0.28,0.16,0.08,0.04];
+      function playPiano(freq, when, dur, gv) {
+        const end = when + dur * 0.96, rel = 0.18;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(Math.min(6000, 1200 + freq * 3), when);
+        f.connect(master);
+        PARTIALS.forEach((k, i) => {
+          const fr = freq * k;
+          if (fr > 9000) return;
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(fr, when);
+          const peak = gv * 0.7 * PAMPS[i];
+          const atEnd = peak * (0.45 / (1 + 0.8 * i));
+          g.gain.setValueAtTime(0.0001, when);
+          g.gain.linearRampToValueAtTime(peak, when + 0.008);
+          g.gain.exponentialRampToValueAtTime(Math.max(atEnd, 0.0002), end);
+          g.gain.exponentialRampToValueAtTime(0.0001, end + rel);
+          o.connect(g); g.connect(f);
+          o.start(when); o.stop(end + rel + 0.05);
+        });
       }
-
-      function barGain(bar) {
-        return (bar + 1) >= MF_FROM_BAR ? 0.17 : 0.10;
-      }
-
-      // 类萨克斯音色：锯齿波 + 低通 + 轻微颤音
-      function playSax(freq, when, dur, gainVal) {
-        const end = when + dur * 0.96;
-        const osc = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-
-        osc.type = 'sawtooth';
-        osc2.type = 'square';
-        osc.frequency.setValueAtTime(freq, when);
-        osc2.frequency.setValueAtTime(freq, when);
-        osc2.detune.setValueAtTime(5, when);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2200, when);
-        filter.Q.setValueAtTime(1.5, when);
-
-        gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(gainVal, when + 0.04);
-        gain.gain.setValueAtTime(gainVal * 0.85, Math.max(when + 0.05, end - 0.06));
-        gain.gain.linearRampToValueAtTime(0.0001, end);
-
-        if (dur > 0.5) {
-          const lfo = audioCtx.createOscillator();
-          const lfoGain = audioCtx.createGain();
-          lfo.frequency.setValueAtTime(5.5, when);
-          lfoGain.gain.setValueAtTime(6, when);
-          lfo.connect(lfoGain);
-          lfoGain.connect(osc.detune);
-          lfoGain.connect(osc2.detune);
-          lfo.start(when);
-          lfo.stop(end + 0.05);
-        }
-
-        osc.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-
-        osc.start(when);
-        osc2.start(when);
-        osc.stop(end + 0.05);
-        osc2.stop(end + 0.05);
+      // 弦乐音色
+      function playString(freq, when, dur, gv) {
+        const end = when + dur * 0.97;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(Math.min(4200, 900 + freq * 4), when);
+        f.Q.setValueAtTime(0.7, when);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.linearRampToValueAtTime(gv * 0.8, when + 0.04);
+        g.gain.setValueAtTime(gv * 0.7, Math.max(when + 0.05, end - 0.05));
+        g.gain.linearRampToValueAtTime(0.0001, end + 0.06);
+        const lfo = audioCtx.createOscillator(), lg = audioCtx.createGain();
+        lfo.frequency.setValueAtTime(5.2, when);
+        lg.gain.setValueAtTime(dur > 3 ? 7 : 2, when);
+        lfo.connect(lg);
+        [-6, 6].forEach(d => {
+          const o = audioCtx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(freq, when);
+          o.detune.setValueAtTime(d, when);
+          lg.connect(o.detune);
+          o.connect(f);
+          o.start(when); o.stop(end + 0.1);
+        });
+        lfo.start(when); lfo.stop(end + 0.1);
+        f.connect(g); g.connect(master);
       }
 
       function scheduler() {
-        const stepDuration = 60.0 / bpm / 2; // 一个八分音符
-
+        const stepDur = 60 / bpm / 2;
         while (nextNoteTime < audioCtx.currentTime + 0.12) {
-          const ev = eventAt[currentStep];
-          if (ev) {
-            playSax(midiToFreq(ev.midi), nextNoteTime, ev.dur * stepDuration, barGain(ev.bar));
-          }
+          (eventAt[currentStep] || []).forEach(ev => {
+            if (muted[ev.v]) return;
+            const fn = timbre === 'piano' ? playPiano : playString;
+            fn(midiToFreq(ev.midi), nextNoteTime, ev.dur * stepDur, ev.g);
+          });
           visualQueue.push({ step: currentStep, time: nextNoteTime });
-
-          nextNoteTime += stepDuration;
-          currentStep = (currentStep + 1) % TOTAL_STEPS;
+          nextNoteTime += stepDur;
+          currentStep = (currentStep + 1) % TOTAL;
         }
         timerID = setTimeout(scheduler, 25);
       }
 
       // ---------- 小节显示 ----------
       const barDisplay = document.getElementById('abBarDisplay');
-      let shownPage = -1;
-      let shownActiveBar = -1;
-
-      function renderBars(page) {
-        let html = '';
-        for (let i = 0; i < BARS_PER_PAGE; i++) {
-          const b = page * BARS_PER_PAGE + i;
-          const names = events.filter(e => e.bar === b).map(e => e.label).join(' ');
-          html += '<div class="ssp-chord-box" data-bar="' + b + '">' +
-                  '<div class="ssp-chord-name">第 ' + (b + 1) + ' 小节</div>' +
-                  '<div class="ssp-chord-notes">' + (names || '休止') + '</div></div>';
-        }
-        barDisplay.innerHTML = html;
-        shownPage = page;
-        shownActiveBar = -1;
+      let shownPage = -1, shownActiveBar = -1;
+      function roleText(t) {
+        if (t < INTRO) return '引子 · 伴奏';
+        if (t < TUTTI_FROM) return '中提琴旋律 · ' + barNames[t];
+        return '齐奏 · ' + barNames[t];
       }
-
+      function renderBars(page) {
+        let h = '';
+        for (let i = 0; i < BPP; i++) {
+          const b = page * BPP + i;
+          h += '<div class="ssp-chord-box" data-bar="' + b + '"><div class="ssp-chord-name">第 ' + (b+1) +
+               ' 小节</div><div class="ssp-chord-notes">' + roleText(b) + '</div></div>';
+        }
+        barDisplay.innerHTML = h;
+        shownPage = page; shownActiveBar = -1;
+      }
       function setActiveBar(bar) {
         if (bar === shownActiveBar) return;
         shownActiveBar = bar;
-        const boxes = barDisplay.children;
-        for (let i = 0; i < boxes.length; i++) {
-          if (parseInt(boxes[i].getAttribute('data-bar'), 10) === bar) boxes[i].classList.add('active');
-          else boxes[i].classList.remove('active');
-        }
+        Array.prototype.forEach.call(barDisplay.children, el => {
+          el.classList.toggle('active', parseInt(el.getAttribute('data-bar'),10) === bar);
+        });
       }
 
       // ---------- 钢琴卷帘 ----------
       const canvas = document.getElementById('abPianoRollCanvas');
       const ctx = canvas.getContext('2d');
-      const MIN_MIDI = 60; // C4
-      const MAX_MIDI = 79; // G5
+      const MIN_MIDI = 40, MAX_MIDI = 82;
 
       function drawPianoRoll() {
-        const w = canvas.width;
-        const h = canvas.height;
-        const L = 34;
-        const rows = MAX_MIDI - MIN_MIDI + 1;
-        const rowH = h / rows;
-        const gridW = w - L;
-        const stepW = gridW / PAGE_STEPS;
+        const w = canvas.width, h = canvas.height, L = 34;
+        const rows = MAX_MIDI - MIN_MIDI + 1, rowH = h / rows;
+        const gridW = w - L, stepW = gridW / PAGE;
 
-        // 取当前播放位置
         if (audioCtx && isPlaying) {
           const now = audioCtx.currentTime;
-          while (visualQueue.length && visualQueue[0].time <= now) {
-            activeStep = visualQueue.shift().step;
-          }
+          while (visualQueue.length && visualQueue[0].time <= now) activeStep = visualQueue.shift().step;
         }
-
-        const activeBar = activeStep >= 0 ? Math.floor(activeStep / STEPS_PER_BAR) : 0;
-        const page = Math.floor(activeBar / BARS_PER_PAGE);
-        const pageStart = page * PAGE_STEPS;
-
+        const activeBar = activeStep >= 0 ? Math.floor(activeStep / SPB) : 0;
+        const page = Math.floor(activeBar / BPP);
+        const pageStart = page * PAGE;
         if (page !== shownPage) renderBars(page);
-        setActiveBar(isPlaying || activeStep >= 0 ? activeBar : -1);
+        setActiveBar(activeStep >= 0 ? activeBar : -1);
 
         ctx.clearRect(0, 0, w, h);
-
         const yOf = m => h - (m - MIN_MIDI + 1) * rowH;
 
-        // 音高行
         for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
-          const pc = m % 12;
-          const isBlack = [1, 3, 6, 8, 10].indexOf(pc) !== -1;
-          const y = yOf(m);
-          ctx.fillStyle = isBlack ? '#0b0c10' : '#12141b';
+          const pc = m % 12, y = yOf(m);
+          ctx.fillStyle = [1,3,6,8,10].indexOf(pc) !== -1 ? '#0b0c10' : '#12141b';
           ctx.fillRect(L, y, gridW, rowH);
-          ctx.strokeStyle = pc === 0 ? '#2b3042' : '#181b25';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(L, y + rowH);
-          ctx.lineTo(w, y + rowH);
-          ctx.stroke();
-
-          if (!isBlack) {
+          if (pc === 0 || pc === 7) {
             ctx.fillStyle = '#8a90a2';
             ctx.font = '9px sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(NAMES[pc] + (Math.floor(m / 12) - 1), 4, y + rowH - 3);
+            ctx.fillText(NAMES[pc] + (Math.floor(m/12) - 1), 4, y + rowH - 1);
+          }
+          if (pc === 0) {
+            ctx.strokeStyle = '#2b3042'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(L, y + rowH); ctx.lineTo(w, y + rowH); ctx.stroke();
           }
         }
-
-        // 竖线与小节号
-        for (let s = 0; s <= PAGE_STEPS; s++) {
+        for (let s = 0; s <= PAGE; s++) {
           const x = L + s * stepW;
-          if (s % STEPS_PER_BAR === 0) {
-            ctx.strokeStyle = '#3b4055';
-            ctx.lineWidth = 2;
-          } else if (s % 2 === 0) {
-            ctx.strokeStyle = '#232736';
-            ctx.lineWidth = 1;
-          } else {
-            ctx.strokeStyle = '#171a24';
-            ctx.lineWidth = 1;
-          }
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, h);
-          ctx.stroke();
-
-          if (s % STEPS_PER_BAR === 0 && s < PAGE_STEPS) {
-            ctx.fillStyle = '#8a90a2';
-            ctx.font = '10px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('m.' + (page * BARS_PER_PAGE + s / STEPS_PER_BAR + 1), x + 4, 11);
+          if (s % SPB === 0) { ctx.strokeStyle = '#3b4055'; ctx.lineWidth = 2; }
+          else if (s % 2 === 0) { ctx.strokeStyle = '#232736'; ctx.lineWidth = 1; }
+          else { ctx.strokeStyle = '#171a24'; ctx.lineWidth = 1; }
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          if (s % SPB === 0 && s < PAGE) {
+            ctx.fillStyle = '#8a90a2'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('m.' + (page * BPP + s / SPB + 1), x + 4, 11);
           }
         }
-
-        // 音符
         events.forEach(ev => {
-          if (ev.start < pageStart || ev.start >= pageStart + PAGE_STEPS) return;
+          if (ev.start < pageStart || ev.start >= pageStart + PAGE) return;
           const x = L + (ev.start - pageStart) * stepW + 1;
-          const y = yOf(ev.midi);
-          const nw = ev.dur * stepW - 2;
-          const isActive = isPlaying && activeStep >= ev.start && activeStep < ev.start + ev.dur;
-
-          ctx.fillStyle = isActive ? '#ffffff' : '#00d2ff';
-          ctx.fillRect(x, y + 1, nw, rowH - 2);
-
-          if (nw >= 18) {
-            ctx.fillStyle = '#04222b';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(ev.name, x + 3, y + rowH - 3.5);
-          }
+          const y = yOf(ev.midi), nw = ev.dur * stepW - 2;
+          const on = isPlaying && activeStep >= ev.start && activeStep < ev.start + ev.dur;
+          ctx.globalAlpha = muted[ev.v] ? 0.15 : 1;
+          ctx.fillStyle = on ? '#ffffff' : VCOL[ev.v];
+          ctx.fillRect(x, y + 1, nw, Math.max(rowH - 2, 3));
         });
-
-        // 播放游标
-        if (isPlaying && activeStep >= pageStart && activeStep < pageStart + PAGE_STEPS) {
+        ctx.globalAlpha = 1;
+        if (isPlaying && activeStep >= pageStart && activeStep < pageStart + PAGE) {
           const cx = L + (activeStep - pageStart) * stepW;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
-          ctx.fillRect(cx, 0, stepW, h);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(cx, 0, 2, h);
+          ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx, 0, stepW, h);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(cx, 0, 2, h);
         }
-
         requestAnimationFrame(drawPianoRoll);
       }
 
       // ---------- 控制 ----------
       const playBtn = document.getElementById('abPlayBtn');
-      const bpmSlider = document.getElementById('abBpmSlider');
-      const bpmVal = document.getElementById('abBpmVal');
-
       playBtn.addEventListener('click', () => {
         initAudio();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         isPlaying = !isPlaying;
         if (isPlaying) {
           master = audioCtx.createGain();
           master.gain.setValueAtTime(1, audioCtx.currentTime);
           master.connect(audioCtx.destination);
-          visualQueue = [];
-          activeStep = -1;
-          currentStep = 0;
+          visualQueue = []; activeStep = -1; currentStep = 0;
           nextNoteTime = audioCtx.currentTime + 0.05;
           scheduler();
           playBtn.style.background = 'linear-gradient(135deg, #4cd964, #2b8a3e)';
@@ -585,16 +521,18 @@
             master.gain.cancelScheduledValues(audioCtx.currentTime);
             master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
           }
-          visualQueue = [];
-          activeStep = -1;
+          visualQueue = []; activeStep = -1;
           playBtn.style.background = 'linear-gradient(135deg, var(--ssp-accent-red), #b30000)';
           document.getElementById('abPlayText').innerText = '播放乐谱 (Play Score)';
         }
       });
-
-      bpmSlider.addEventListener('input', (e) => {
+      document.getElementById('abBpmSlider').addEventListener('input', e => {
         bpm = parseInt(e.target.value, 10);
-        bpmVal.innerText = bpm;
+        document.getElementById('abBpmVal').innerText = bpm;
+      });
+      document.getElementById('abTimbre').addEventListener('change', e => { timbre = e.target.value; });
+      [0,1,2].forEach(i => {
+        document.getElementById('abV' + i).addEventListener('change', e => { muted[i] = !e.target.checked; });
       });
 
       renderBars(0);
