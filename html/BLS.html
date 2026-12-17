@@ -1,0 +1,419 @@
+<!-- Blogger 单篇文章内嵌：Russian Farewell 俄罗斯怀旧铜管号角 -->
+<style>
+#brass-fanfare-player{
+width:100%;max-width:520px;margin:25px auto;padding:26px;
+box-sizing:border-box;border-radius:22px;
+background:radial-gradient(circle at 50% 0%,#493044,#211b2b 55%,#10111d);
+color:#fff1e5;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+border:1px solid rgba(255,255,255,.15);
+box-shadow:0 20px 55px rgba(0,0,0,.35)
+}
+#brass-fanfare-player *{box-sizing:border-box}
+#brass-fanfare-player .rp-kicker{
+color:#d9a878;font-size:10px;letter-spacing:4px
+}
+#brass-fanfare-player h2{
+margin:10px 0 5px;font-size:27px;color:#fff
+}
+#brass-fanfare-player .rp-sub{
+font-size:12px;color:#c9b8b6
+}
+#brass-fanfare-player .rp-art{
+height:145px;margin:25px 0;display:flex;
+align-items:center;justify-content:center;gap:7px;
+overflow:hidden;border-radius:14px;
+background:linear-gradient(135deg,#30283b,#48303a)
+}
+#brass-fanfare-player .rp-bar{
+width:7px;height:18px;border-radius:10px;
+background:linear-gradient(to top,#a66b46,#f4d1a2);
+opacity:.65
+}
+#brass-fanfare-player.rp-playing .rp-bar{
+animation:brass-wave .75s ease-in-out infinite alternate
+}
+#brass-fanfare-player .rp-bar:nth-child(2n){animation-delay:.2s}
+#brass-fanfare-player .rp-bar:nth-child(3n){animation-delay:.4s}
+@keyframes brass-wave{to{height:95px;opacity:1}}
+#brass-fanfare-player .rp-buttons{display:flex;gap:10px}
+#brass-fanfare-player button{
+flex:1;padding:13px 10px;border:0;border-radius:11px;
+cursor:pointer;font-size:13px;font-weight:bold;
+background:#d9a878;color:#281b18
+}
+#brass-fanfare-player button.rp-stop{
+background:#393344;color:#fff
+}
+#brass-fanfare-player button:active{transform:scale(.97)}
+#brass-fanfare-player button:focus-visible{
+outline:2px solid #f4d1a2;outline-offset:3px
+}
+#brass-fanfare-player .rp-status{
+margin-top:15px;color:#d9a878;font-size:11px;min-height:16px
+}
+#brass-fanfare-player .rp-info{
+margin-top:23px;padding-top:18px;
+border-top:1px solid #ffffff22;
+display:grid;grid-template-columns:1fr 1fr;gap:17px
+}
+#brass-fanfare-player .rp-label{
+font-size:10px;color:#b4a2a0;letter-spacing:1px
+}
+#brass-fanfare-player .rp-value{
+font-size:15px;margin-top:5px
+}
+#brass-fanfare-player .rp-footer{
+margin-top:20px;font-size:11px;line-height:1.8;color:#a99b9b
+}
+@media(max-width:400px){
+#brass-fanfare-player{padding:18px}
+#brass-fanfare-player h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+#brass-fanfare-player.rp-playing .rp-bar{
+animation:none;height:50px
+}
+}
+</style>
+
+<div id="brass-fanfare-player">
+  <div class="rp-kicker">RUSSIAN FAREWELL · 001</div>
+  <h2>Прощай навеки</h2>
+  <div class="rp-sub">俄罗斯怀旧铜管 · 离别与思念 · 原创旋律</div>
+
+  <div class="rp-art" id="brass-art"></div>
+
+  <div class="rp-buttons">
+    <button class="rp-play" type="button">▶ 播放</button>
+    <button class="rp-stop" type="button">■ 停止</button>
+  </div>
+
+  <div class="rp-status">READY · 点击播放，聆听离别号角</div>
+
+  <div class="rp-info">
+    <div>
+      <div class="rp-label">KEY</div>
+      <div class="rp-value">D Minor</div>
+    </div>
+    <div>
+      <div class="rp-label">TEMPO</div>
+      <div class="rp-value">84 BPM</div>
+    </div>
+    <div>
+      <div class="rp-label">TIME SIGNATURE</div>
+      <div class="rp-value">4 / 4</div>
+    </div>
+    <div>
+      <div class="rp-label">STYLE</div>
+      <div class="rp-value">Russian Nostalgic Brass</div>
+    </div>
+  </div>
+
+  <div class="rp-footer">
+    原创俄罗斯怀旧风格铜管作品：小号主旋律 · 圆号和声 · 低音号 · 柔和军鼓<br>
+    点击播放后循环演奏，点击停止即可结束。
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('brass-fanfare-player');
+  if(!root || root.dataset.initialized)return;
+  root.dataset.initialized='true';
+
+  var art=root.querySelector('#brass-art');
+  for(var i=0;i<16;i++){
+    var d=document.createElement('div');
+    d.className='rp-bar';
+    art.appendChild(d);
+  }
+
+  var playBtn=root.querySelector('.rp-play');
+  var stopBtn=root.querySelector('.rp-stop');
+  var status=root.querySelector('.rp-status');
+
+  var audio=null,timer=null;
+  var step=0,nextTime=0,playing=false;
+  var bpm=84;
+  var stepTime=60/bpm/4;
+  var totalSteps=128;
+
+  // 原创俄罗斯怀旧风格主旋律
+  // [开始步数, 音符, 持续步数]
+  var mel=[
+    [0,'D4',6],[6,'F4',2],[8,'A4',6],[14,'G4',2],
+
+    [16,'F4',4],[20,'E4',4],[24,'D4',8],
+
+    [32,'A4',6],[38,'C5',2],[40,'D5',6],[46,'C5',2],
+
+    [48,'Bb4',4],[52,'A4',4],[56,'G4',4],[60,'A4',4],
+
+    [64,'D5',6],[70,'C5',2],[72,'Bb4',6],[78,'A4',2],
+
+    [80,'G4',4],[84,'F4',4],[88,'E4',4],[92,'A4',4],
+
+    [96,'D5',4],[100,'C#5',4],[104,'D5',4],[108,'F5',4],
+
+    [112,'E5',4],[116,'D5',4],[120,'A4',4],[124,'D5',4]
+  ];
+
+  var melAt={};
+  mel.forEach(function(m){melAt[m[0]]=m});
+
+  // 和弦：D小调、降B大调、F大调、A大调
+  var chords={
+    Dm:['D3','F3','A3'],
+    Bb:['Bb2','D3','F3'],
+    F:['F3','A3','C4'],
+    A:['A2','C#3','E3']
+  };
+
+  var barChord=[
+    'Dm','Dm','Bb','A',
+    'Dm','Bb','A','Dm'
+  ];
+
+  var rootNote={
+    Dm:'D2',
+    Bb:'Bb1',
+    F:'F2',
+    A:'A1'
+  };
+
+  var fifthNote={
+    Dm:'A2',
+    Bb:'F2',
+    F:'C3',
+    A:'E2'
+  };
+
+  var crashAt={0:1,64:1,112:1};
+
+  function freq(n){
+    var names={
+      C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,
+      E:4,F:5,'F#':6,Gb:6,G:7,
+      'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11
+    };
+
+    var m=n.match(/^([A-G][#b]?)(-?\d)$/);
+    if(!m)return 440;
+
+    var midi=names[m[1]]+(Number(m[2])+1)*12;
+    return 440*Math.pow(2,(midi-69)/12);
+  }
+
+  // 铜管合成音色
+  function brass(note,t,dur,vol){
+    var f=freq(note);
+    var filter=audio.createBiquadFilter();
+    var gain=audio.createGain();
+
+    filter.type='lowpass';
+    filter.Q.value=1.1;
+    filter.frequency.setValueAtTime(f*1.5,t);
+    filter.frequency.linearRampToValueAtTime(
+      Math.min(3500,f*4),t+.12
+    );
+    filter.frequency.setTargetAtTime(f*2.2,t+.15,.35);
+
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(vol,t+.06);
+    gain.gain.setValueAtTime(
+      vol*.8,t+Math.max(.08,dur-.1)
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      .0001,t+dur+.18
+    );
+
+    filter.connect(gain);
+    gain.connect(audio.destination);
+
+    [[-8,1,.8],[8,1,.8],[0,.5,.5]].forEach(function(v){
+      var o=audio.createOscillator();
+      var g=audio.createGain();
+
+      o.type='sawtooth';
+      o.frequency.value=f*v[1];
+      o.detune.value=v[0];
+      g.gain.value=v[2]*.45;
+
+      o.connect(g);
+      g.connect(filter);
+      o.start(t);
+      o.stop(t+dur+.2);
+    });
+  }
+
+  // 低音号
+  function low(note,t,dur,vol){
+    var o=audio.createOscillator();
+    var g=audio.createGain();
+    var fl=audio.createBiquadFilter();
+
+    o.type='sawtooth';
+    o.frequency.value=freq(note);
+
+    fl.type='lowpass';
+    fl.frequency.value=420;
+
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.05);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+
+    o.connect(fl);
+    fl.connect(g);
+    g.connect(audio.destination);
+
+    o.start(t);
+    o.stop(t+dur+.04);
+  }
+
+  // 柔和鼓点
+  function kick(t){
+    var o=audio.createOscillator();
+    var g=audio.createGain();
+
+    o.type='sine';
+    o.frequency.setValueAtTime(100,t);
+    o.frequency.exponentialRampToValueAtTime(38,t+.16);
+
+    g.gain.setValueAtTime(.23,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+.23);
+
+    o.connect(g);
+    g.connect(audio.destination);
+
+    o.start(t);
+    o.stop(t+.24);
+  }
+
+  // 军鼓与镲片
+  function noise(t,dur,vol,type,fq){
+    var buf=audio.createBuffer(
+      1,Math.floor(audio.sampleRate*dur),audio.sampleRate
+    );
+
+    var d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++){
+      d[i]=Math.random()*2-1;
+    }
+
+    var s=audio.createBufferSource();
+    var g=audio.createGain();
+    var f=audio.createBiquadFilter();
+
+    s.buffer=buf;
+    f.type=type;
+    f.frequency.value=fq;
+
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+
+    s.connect(f);
+    f.connect(g);
+    g.connect(audio.destination);
+
+    s.start(t);
+  }
+
+  // 音乐调度
+  function schedule(){
+    while(nextTime<audio.currentTime+.12){
+      var s=step%totalSteps;
+      var bar=Math.floor(s/16);
+      var pos=s%16;
+      var t=nextTime;
+      var c=barChord[bar];
+
+      // 主旋律
+      if(melAt[s]){
+        var m=melAt[s];
+        brass(m[1],t,m[2]*stepTime*.96,.105);
+      }
+
+      // 圆号和弦：轻柔铺底
+      if(pos===0){
+        chords[c].forEach(function(n){
+          brass(n,t,.65,.025);
+        });
+      }
+
+      // 低音号：每小节根音与五度
+      if(pos===0){
+        low(rootNote[c],t,.62,.18);
+      }
+
+      if(pos===8){
+        low(fifthNote[c],t,.48,.13);
+      }
+
+      // 柔和进行曲鼓点
+      if(pos===0){
+        kick(t);
+      }
+
+      if(pos===8){
+        noise(t,.12,.055,'bandpass',1600);
+      }
+
+      // 句尾镲片
+      if(crashAt[s]){
+        noise(t,.9,.045,'highpass',4200);
+      }
+
+      nextTime+=stepTime;
+      step++;
+    }
+  }
+
+  async function start(){
+    if(playing)return;
+
+    try{
+      if(!audio){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC){
+          status.textContent='当前浏览器不支持 Web Audio';
+          return;
+        }
+        audio=new AC();
+      }
+
+      await audio.resume();
+
+      playing=true;
+      root.classList.add('rp-playing');
+      playBtn.textContent='正在播放';
+      status.textContent='PLAYING · RUSSIAN FAREWELL';
+
+      step=0;
+      nextTime=audio.currentTime+.08;
+
+      clearInterval(timer);
+      timer=setInterval(schedule,25);
+
+    }catch(e){
+      status.textContent='无法启动音频，请检查浏览器设置';
+    }
+  }
+
+  function stop(){
+    playing=false;
+    clearInterval(timer);
+    timer=null;
+
+    if(audio)audio.suspend();
+
+    root.classList.remove('rp-playing');
+    playBtn.textContent='▶ 播放';
+    status.textContent='STOPPED · 点击播放重新开始';
+    step=0;
+  }
+
+  playBtn.addEventListener('click',start);
+  stopBtn.addEventListener('click',stop);
+
+})();
+</script>
