@@ -1,5 +1,4 @@
-
-<!-- Blogger：无需言语 · Solo Piano -->
+<!-- Blogger：无需言语 · Urgent Solo Piano -->
 <style>
 #brass-fanfare-player{
 width:100%;max-width:520px;margin:25px auto;padding:26px;
@@ -71,9 +70,9 @@ animation:none;height:45px
 </style>
 
 <div id="brass-fanfare-player">
-  <div class="rp-kicker">PIANO · ПЕСНЯ БЕЗ СЛОВ</div>
+  <div class="rp-kicker">PIANO</div>
   <h2>无需言语</h2>
-  <div class="rp-sub">俄罗斯抒情钢琴 · Solo Piano</div>
+  <div class="rp-sub">Solo Piano</div>
 
   <div class="rp-art" id="brass-art"></div>
 
@@ -86,14 +85,14 @@ animation:none;height:45px
 
   <div class="rp-info">
     <div><div class="rp-label">KEY</div><div class="rp-value">C Minor</div></div>
-    <div><div class="rp-label">TEMPO</div><div class="rp-value">76 BPM</div></div>
+    <div><div class="rp-label">TEMPO</div><div class="rp-value">112 BPM</div></div>
     <div><div class="rp-label">TIME SIGNATURE</div><div class="rp-value">4 / 4</div></div>
     <div><div class="rp-label">INSTRUMENT</div><div class="rp-value">Solo Piano</div></div>
   </div>
 
   <div class="rp-footer">
     原创抒情钢琴作品 · 无需言语<br>
-    右手原创旋律 · 左手分解和弦 · 深沉低音 · 自然延音<br>
+    急促右手旋律 · 左手律动伴奏 · 深沉低音 · 自然延音<br>
     点击播放后循环演奏，点击停止即可结束。
   </div>
 </div>
@@ -117,41 +116,61 @@ animation:none;height:45px
 
   var audio=null,timer=null;
   var step=0,nextTime=0,playing=false;
-  var bpm=76;
+  var bpm=112;
   var stepTime=60/bpm/4;
   var totalSteps=128;
 
-  // 《无需言语》全新原创 C 小调旋律
+  // 《无需言语》急促版原创旋律
+  // 8小节，每小节16个十六分音符单位
   var mel=[
-    [0,'G4',6],[6,'C5',2],[8,'Eb5',6],[14,'D5',2],
-    [16,'C5',4],[20,'Bb4',4],[24,'G4',8],
+    [0,'G4',2],[2,'C5',2],[4,'Eb5',3],[7,'D5',1],
+    [8,'C5',2],[10,'Bb4',2],[12,'G4',4],
 
-    [32,'Eb4',4],[36,'G4',4],[40,'Bb4',6],[46,'G4',2],
-    [48,'Ab4',4],[52,'G4',4],[56,'F4',4],[60,'Eb4',4],
+    [16,'Eb4',2],[18,'G4',2],[20,'Bb4',2],[22,'C5',2],
+    [24,'Bb4',2],[26,'G4',2],[28,'Ab4',2],[30,'G4',2],
 
-    [64,'G4',6],[70,'C5',2],[72,'Eb5',4],[76,'F5',4],
-    [80,'Eb5',4],[84,'C5',4],[88,'Bb4',4],[92,'G4',4],
+    [32,'C5',2],[34,'Eb5',2],[36,'G5',3],[39,'F5',1],
+    [40,'Eb5',2],[42,'D5',2],[44,'C5',2],[46,'Bb4',2],
+    [48,'Ab4',2],[50,'Bb4',2],[52,'C5',2],[54,'Eb5',2],
+    [56,'D5',2],[58,'C5',2],[60,'Bb4',4],
 
-    [96,'Ab4',4],[100,'Bb4',4],[104,'C5',6],[110,'Bb4',2],
-    [112,'G4',4],[116,'F4',4],[120,'Eb4',4],[124,'G4',4],
+    [64,'G4',2],[66,'Bb4',2],[68,'D5',2],[70,'C5',2],
+    [72,'Bb4',2],[74,'Ab4',2],[76,'G4',2],[78,'F4',2],
+    [80,'Ab4',2],[82,'C5',2],[84,'Eb5',2],[86,'D5',2],
+    [88,'C5',2],[90,'Bb4',2],[92,'G4',4],
 
-    [128,'C5',6],[134,'Eb5',2],[136,'G5',6],[142,'F5',2],
-    [144,'Eb5',4],[148,'D5',4],[152,'C5',8],
+    [96,'C5',2],[98,'Eb5',2],[100,'G5',2],[102,'Ab5',2],
+    [104,'G5',2],[106,'F5',2],[108,'Eb5',2],[110,'D5',2],
+    [112,'C5',2],[114,'Eb5',2],[116,'F5',2],[118,'G5',2],
+    [120,'F5',2],[122,'Eb5',2],[124,'D5',4],
 
-    [160,'Bb4',4],[164,'C5',4],[168,'Eb5',6],[174,'C5',2],
-    [176,'Bb4',4],[180,'Ab4',4],[184,'G4',8],
+    [128,'Bb4',2],[130,'C5',2],[132,'Eb5',2],[134,'G5',2],
+    [136,'F5',2],[138,'Eb5',2],[140,'D5',2],[142,'C5',2],
+    [144,'Bb4',2],[146,'Ab4',2],[148,'G4',2],[150,'Bb4',2],
+    [152,'C5',2],[154,'D5',2],[156,'Eb5',4],
 
-    [192,'Ab4',4],[196,'G4',4],[200,'F4',4],[204,'Eb4',4],
-    [208,'G4',4],[212,'Bb4',4],[216,'C5',8],
+    [160,'Ab4',2],[162,'C5',2],[164,'Eb5',2],[166,'C5',2],
+    [168,'Bb4',2],[170,'C5',2],[172,'D5',2],[174,'Eb5',2],
+    [176,'F5',2],[178,'Eb5',2],[180,'D5',2],[182,'C5',2],
+    [184,'Bb4',2],[186,'G4',2],[188,'Ab4',4],
 
-    [224,'Eb5',4],[228,'D5',4],[232,'C5',4],[236,'Bb4',4],
-    [240,'G4',4],[244,'Eb4',4],[248,'C4',8]
+    [192,'G4',2],[194,'Bb4',2],[196,'C5',2],[198,'Eb5',2],
+    [200,'D5',2],[202,'C5',2],[204,'Bb4',2],[206,'Ab4',2],
+    [208,'G4',2],[210,'Bb4',2],[212,'C5',2],[214,'D5',2],
+    [216,'Eb5',2],[218,'D5',2],[220,'C5',2],[222,'Bb4',2],
+    [224,'G4',2],[226,'Eb4',2],[228,'G4',2],[230,'Bb4',2],
+    [232,'C5',2],[234,'Bb4',2],[236,'G4',2],[238,'Eb4',2],
+    [240,'C4',8]
   ];
+
+  // 这里使用16小节结构，让旋律完整演奏
+  // 4/4拍，每小节16个十六分音符
+  totalSteps=256;
 
   var melAt={};
   mel.forEach(function(m){melAt[m[0]]=m});
 
-  // 左手和弦：C 小调
+  // 和弦进行
   var chords={
     Cm:['C3','Eb3','G3'],
     Ab:['Ab2','C3','Eb3'],
@@ -163,7 +182,9 @@ animation:none;height:45px
 
   var barChord=[
     'Cm','Ab','Eb','Bb',
-    'Cm','Ab','Fm','G'
+    'Cm','Ab','Fm','G',
+    'Cm','Ab','Eb','Bb',
+    'Ab','Fm','G','Cm'
   ];
 
   var bassNote={
@@ -197,7 +218,7 @@ animation:none;height:45px
     return 440*Math.pow(2,(midi-69)/12);
   }
 
-  // 钢琴音色合成器：基音 + 泛音 + 击弦衰减
+  // 钢琴合成音色
   function piano(note,t,dur,vol){
     var f=freq(note);
 
@@ -243,7 +264,7 @@ animation:none;height:45px
     });
   }
 
-  // 音乐调度
+  // 急促版音乐调度
   function schedule(){
     while(nextTime<audio.currentTime+0.12){
       var s=step%totalSteps;
@@ -252,45 +273,50 @@ animation:none;height:45px
       var t=nextTime;
       var c=barChord[bar];
 
-      // 右手主旋律
+      // 右手旋律
       if(melAt[s]){
         var m=melAt[s];
         piano(
           m[1],
           t,
-          m[2]*stepTime*.94,
-          .17
+          m[2]*stepTime*.88,
+          .19
         );
       }
 
-      // 左手低音
-      if(pos===0){
-        piano(bassNote[c],t,.85,.13);
+      // 左手低音：每拍一次，增强推进感
+      if(pos%4===0){
+        piano(
+          bassNote[c],
+          t,
+          stepTime*3.5,
+          .105
+        );
       }
 
+      // 八分音符式分解和弦
+      if(pos%2===0){
+        var noteIndex=(pos/2)%3;
+        piano(
+          chords[c][noteIndex],
+          t,
+          stepTime*1.65,
+          .052
+        );
+      }
+
+      // 每小节的后半段增加低音回应
       if(pos===8){
-        piano(fifthNote[c],t,.65,.09);
+        piano(
+          fifthNote[c],
+          t,
+          stepTime*3,
+          .075
+        );
       }
 
-      // 左手分解和弦
-      if(pos===0){
-        piano(chords[c][0],t,.65,.065);
-      }
-
-      if(pos===4){
-        piano(chords[c][1],t,.55,.055);
-      }
-
-      if(pos===8){
-        piano(chords[c][2],t,.55,.06);
-      }
-
-      if(pos===12){
-        piano(chords[c][1],t,.5,.045);
-      }
-
-      nextTime+=stepTime;
       step++;
+      nextTime+=stepTime;
     }
   }
 
@@ -312,7 +338,7 @@ animation:none;height:45px
       playing=true;
       root.classList.add('rp-playing');
       playBtn.textContent='正在播放';
-      status.textContent='PLAYING · SOLO PIANO';
+      status.textContent='PLAYING · URGENT SOLO PIANO';
 
       step=0;
       nextTime=audio.currentTime+.08;
