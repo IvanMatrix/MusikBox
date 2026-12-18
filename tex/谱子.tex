@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{musixtex}
+
+\begin{document}
+
+\begin{music}
+
+\instrumentnumber{1}
+\setstaffs{1}{2}
+
+% 下方为低音谱号，上方为高音谱号
+\setclef{1}{60}
+
+\generalmeter{\meterfrac{4}{4}}
+
+\startextract
+
+% 每一列同时写上下两个谱表
+% | 左边是低音谱表，右边是高音谱表
+
+\NOtes
+\hl{N}|\zhu{f h}\hu j
+\enotes
+
+\NOtes
+\hl{M}|\zhu{d g}\hu i
+\enotes
+
+\NOtes
+\hl{N}|\zhu{e g}\hu j
+\enotes
+
+\setdoublebar
+
+\zendextract
+
+\end{music}
+
+\end{document}
