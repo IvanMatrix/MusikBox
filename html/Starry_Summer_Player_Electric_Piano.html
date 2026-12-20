@@ -1,0 +1,190 @@
+<!--Blogger 单篇文章内嵌：Brass Fanfare 号角合成器-->
+<style>
+#brass-fanfare-player{width:100%;max-width:520px;margin:25px auto;padding:26px;box-sizing:border-box;border-radius:22px;background:radial-gradient(circle at 50% 0%,#4a3a1c,#1d1a2d 55%,#10111d);color:#fff6e0;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 55px rgba(0,0,0,.35)}
+#brass-fanfare-player *{box-sizing:border-box}
+#brass-fanfare-player .rp-kicker{color:#f0c66a;font-size:10px;letter-spacing:4px}
+#brass-fanfare-player h2{margin:10px 0 5px;font-size:27px;color:#fff}
+#brass-fanfare-player .rp-sub{font-size:12px;color:#c9bf9e}
+#brass-fanfare-player .rp-art{height:145px;margin:25px 0;display:flex;align-items:center;justify-content:center;gap:7px;overflow:hidden;border-radius:14px;background:linear-gradient(135deg,#2c2a3c,#3b2c1c)}
+#brass-fanfare-player .rp-bar{width:7px;height:18px;border-radius:10px;background:linear-gradient(to top,#c8861e,#ffe49a);opacity:.65}
+#brass-fanfare-player.rp-playing .rp-bar{animation:brass-wave .55s ease-in-out infinite alternate}
+#brass-fanfare-player .rp-bar:nth-child(2n){animation-delay:.2s}#brass-fanfare-player .rp-bar:nth-child(3n){animation-delay:.4s}
+@keyframes brass-wave{to{height:100px;opacity:1}}
+#brass-fanfare-player .rp-buttons{display:flex;gap:10px}
+#brass-fanfare-player button{flex:1;padding:13px 10px;border:0;border-radius:11px;cursor:pointer;font-size:13px;font-weight:bold;background:#f0c66a;color:#2a1c08}
+#brass-fanfare-player button.rp-stop{background:#34354f;color:#fff}
+#brass-fanfare-player button:active{transform:scale(.97)}
+#brass-fanfare-player button:focus-visible{outline:2px solid #ffe49a;outline-offset:3px}
+#brass-fanfare-player .rp-status{margin-top:15px;color:#f0c66a;font-size:11px;min-height:16px}
+#brass-fanfare-player .rp-info{margin-top:23px;padding-top:18px;border-top:1px solid #ffffff22;display:grid;grid-template-columns:1fr 1fr;gap:17px}
+#brass-fanfare-player .rp-label{font-size:10px;color:#b4aa8c;letter-spacing:1px}
+#brass-fanfare-player .rp-value{font-size:15px;margin-top:5px}
+#brass-fanfare-player .rp-footer{margin-top:20px;font-size:11px;line-height:1.8;color:#a69e86}
+@media(max-width:400px){#brass-fanfare-player{padding:18px}#brass-fanfare-player h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){#brass-fanfare-player.rp-playing .rp-bar{animation:none;height:60px}}
+</style>
+
+<div id="brass-fanfare-player">
+  <div class="rp-kicker">ЗВЁЗДНОЕ ЛЕТО · 001</div>
+  <h2>Звёздное лето</h2>
+  <div class="rp-sub">А. Пугачёва《Звёздное лето》· 人声旋律 · 39 小节</div>
+  <div class="rp-art" id="brass-art"></div>
+  <div class="rp-buttons">
+    <button class="rp-play" type="button">▶ 播放</button>
+    <button class="rp-stop" type="button">■ 停止</button>
+  </div>
+  <div class="rp-status">READY · 点击播放聆听电钢琴</div>
+  <div class="rp-info">
+    <div><div class="rp-label">KEY</div><div class="rp-value">A Minor</div></div>
+    <div><div class="rp-label">TEMPO</div><div class="rp-value">82 BPM</div></div>
+    <div><div class="rp-label">TIME SIGNATURE</div><div class="rp-value">4 / 4</div></div>
+    <div><div class="rp-label">STYLE</div><div class="rp-value">Legato · Warm & Lyrical</div></div>
+  </div>
+  <div class="rp-footer">
+    柔和电钢琴音色 · 温润 FM 泛音 · 空间混响<br />
+    慢速电钢琴版：清澈键击、自然衰减与柔和混响。点击播放循环演奏，点击停止即可结束。
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.getElementById('brass-fanfare-player');
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = 'true';
+  var art=document.getElementById('brass-art');
+  for(var i=0;i<16;i++){var d=document.createElement('div');d.className='rp-bar';art.appendChild(d)}
+  var playBtn=root.querySelector('.rp-play'),stopBtn=root.querySelector('.rp-stop'),status=root.querySelector('.rp-status');
+  var audio=null,timer=null,step=0,nextTime=0,playing=false;
+  var bpm=82,stepTime=60/bpm/4;
+
+  // 音符时值以十六分音符为单位；R 表示休止。
+  var PA='E4:1 D4:1 E4:2 R:4 R:2 E4:2 F4:2 G4:2';
+  var PB='A4:3 G4:1 F4:2 E4:2 D4:2 E4:2 F4:4';
+  var PC='E4:2 R:2 R:4 R:8';
+  var M8='E4:2 R:2 R:4 R:4 F4:2 E4:2';
+  var M9='D4:2 R:2 R:4 R:2 D4:2 C5:2 B4:2';
+  var M10='A4:4 E4:4 R:4 F4:2 E4:2';
+  var M17='A4:2 R:2 R:4 R:2 A4:1 B4:1 C5:1 B4:1 D5:1 C5:1';
+  var M18='B4:2 A4:2 A4:2 R:2 R:2 A4:1 B4:1 C5:1 B4:1 D5:1 C5:1';
+  var M25='G4:4 E4:4 R:4 G4:4';
+  var M26='F4:2 E4:2 D4:4 R:4 C4:2 D4:2';
+  var bars=[
+    [16,PA],[16,PA],[16,PB],[16,PC],[16,PA],
+    [16,PA],[16,PB],[16,M8],[16,M9],[16,M10],
+    [16,'D4:4 E4:2 D4:2 C4:4 D4:2 D4:2'],[16,M8],[16,M9],[16,M10],
+    [16,'D4:4 E4:2 D4:2 C4:4 D4:2 C4:2'],
+    [8,'A3:2 A3:2 C4:2 E4:2'],
+    [16,M17],[16,M18],
+    [16,'B4:2 A4:2 A4:2 R:2 R:2 A4:2 G4:2 A4:2'],
+    [16,'A4:2 R:2 R:4 R:2 A3:2 C4:2 E4:2'],
+    [16,M17],[16,M18],
+    [16,'B4:2 A4:2 A4:2 R:2 R:2 B4:2 A4:2 G4:2'],
+    [8,'A4:2 R:2 R:4'],
+    [16,M25],[16,M26],
+    [16,'E4:4 D4:2 C4:2 D4:4 G4:4'],
+    [16,'E4:1 D4:1 E4:2 R:4 R:8'],
+    [16,M25],[16,M26],
+    [16,'E4:4 D4:2 C4:2 D4:4 E4:4'],
+    [16,'A4:1 G4:1 A4:2 R:4 R:2 E4:2 F4:2 G4:2'],
+    [16,PA],[16,PB],[16,PC],[16,PA],[16,PA],[16,PB],[16,PC]
+  ];
+
+  var events=[],eventAt={},totalSteps=0;
+  var pitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  function midi(note){
+    var m=/^([A-G])(#|b)?(\d)$/.exec(note);
+    if(!m)return 60;
+    return (Number(m[3])+1)*12+pitch[m[1]]+(m[2]==='#'?1:(m[2]==='b'?-1:0));
+  }
+  bars.forEach(function(bar,barIndex){
+    var pos=totalSteps;
+    bar[1].split(' ').forEach(function(token){
+      var p=token.split(':'),dur=Number(p[1]);
+      if(p[0]!=='R'){
+        var ev={start:pos,dur:dur,note:p[0],midi:midi(p[0]),bar:barIndex};
+        events.push(ev);
+        (eventAt[pos]||(eventAt[pos]=[])).push(ev);
+      }
+      pos+=dur;
+    });
+    totalSteps+=bar[0];
+  });
+
+  function freq(m){return 440*Math.pow(2,(m-69)/12)}
+  function playTone(m,t,dur,vol){
+    var f=freq(m),filter=audio.createBiquadFilter(),main=audio.createGain();
+    filter.type='lowpass';filter.Q.value=.7;
+    filter.frequency.setValueAtTime(Math.min(6200,2600+f*5),t);
+    filter.frequency.exponentialRampToValueAtTime(Math.min(4200,1500+f*3),t+Math.max(.35,dur));
+    filter.connect(main);main.connect(audio.destination);
+    if(audio._lyricalFx){main.connect(audio._lyricalFx.delay)}
+
+    // 电钢琴（Rhodes 风格）：正弦基音 + 衰减的 FM 泛音 + 轻柔 tine 泛音。
+    var carrier=audio.createOscillator(),mod=audio.createOscillator();
+    var modGain=audio.createGain(),tine=audio.createOscillator(),tineGain=audio.createGain();
+    carrier.type='sine';carrier.frequency.setValueAtTime(f,t);
+    mod.type='sine';mod.frequency.setValueAtTime(f*2.0,t);
+    modGain.gain.setValueAtTime(f*.72,t);
+    modGain.gain.exponentialRampToValueAtTime(Math.max(1,f*.025),t+.72);
+    mod.connect(modGain);modGain.connect(carrier.frequency);
+
+    tine.type='sine';tine.frequency.setValueAtTime(f*3.92,t);
+    tine.detune.value=-5;
+    tine.connect(tineGain);
+    tineGain.gain.setValueAtTime(vol*.20,t);
+    tineGain.gain.exponentialRampToValueAtTime(.0001,t+.48);
+
+    // 键击起音清晰但不尖锐，随后自然衰减，长音保留少量延音。
+    main.gain.setValueAtTime(.0001,t);
+    main.gain.exponentialRampToValueAtTime(vol,t+.014);
+    main.gain.exponentialRampToValueAtTime(vol*.25,t+.48);
+    main.gain.setValueAtTime(vol*.25,t+Math.max(.5,dur*.72));
+    main.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.8,dur)+1.15);
+
+    carrier.connect(filter);tineGain.connect(filter);
+    carrier.start(t);mod.start(t);tine.start(t);
+    var stopAt=t+Math.max(.8,dur)+1.2;
+    carrier.stop(stopAt);mod.stop(stopAt);tine.stop(t+.55);
+  }
+
+  function schedule(){
+    while(nextTime<audio.currentTime+.12){
+      var s=step%totalSteps;
+      (eventAt[s]||[]).forEach(function(ev){
+        playTone(ev.midi,nextTime,ev.dur*stepTime*1.04,.15);
+      });
+      nextTime+=stepTime;step++;
+    }
+  }
+
+  async function start(){
+    if(playing)return;
+    try{
+      if(!audio){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC){status.textContent='当前浏览器不支持 Web Audio';return}
+        audio=new AC();
+      }
+      if(!audio._lyricalFx){
+        var delay=audio.createDelay(1.0),feedback=audio.createGain(),wet=audio.createGain();
+        delay.delayTime.value=.30; feedback.gain.value=.25; wet.gain.value=.22;
+        delay.connect(feedback);feedback.connect(delay);
+        delay.connect(wet);wet.connect(audio.destination);
+        audio._lyricalFx={delay:delay,wet:wet};
+      }
+      await audio.resume();
+      playing=true;root.classList.add('rp-playing');
+      playBtn.textContent='正在播放';status.textContent='PLAYING · ЗВЁЗДНОЕ ЛЕТО · 39 BARS';
+      step=0;nextTime=audio.currentTime+.05;
+      timer=setInterval(schedule,25);
+    }catch(e){status.textContent='无法启动音频，请检查浏览器设置'}
+  }
+  function stop(){
+    playing=false;clearInterval(timer);timer=null;
+    if(audio)audio.suspend();
+    root.classList.remove('rp-playing');
+    playBtn.textContent='▶ 播放';status.textContent='STOPPED · 点击播放重新开始';step=0;
+  }
+  playBtn.addEventListener('click',start);
+  stopBtn.addEventListener('click',stop);
+})();
+</script>
