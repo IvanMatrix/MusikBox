@@ -1,4 +1,0 @@
-music21>=9.0
-oemer>=0.1.8          # 默认的乐谱识别引擎（也可以改用 homr 或 Audiveris，见 README）
-onnxruntime==1.19.2   # 新版 onnxruntime 读 oemer 的模型会报 "pads must not contain negative values"
-# 如果之前装过 onnxruntime-gpu，请先卸载：pip uninstall onnxruntime-gpu
