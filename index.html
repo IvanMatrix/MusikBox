@@ -1,2 +1,516 @@
-<h1>Hello World!</h1>
-<p>MusikBox</p>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MusikBox — Your Music Space</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0c0b12;
+  --panel: #15131e;
+  --purple: #a78bfa;
+  --muted: #898597;
+  --white: #f7f5ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Inter, sans-serif;
+  padding-bottom: 110px;
+}
+
+header {
+  height: 75px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #252230;
+  position: sticky;
+  top: 0;
+  background: rgba(12,11,18,.92);
+  backdrop-filter: blur(15px);
+  z-index: 5;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--purple); }
+
+nav { display: flex; gap: 25px; }
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+}
+nav a:hover { color: white; }
+
+.container {
+  width: 88%;
+  max-width: 1250px;
+  margin: 45px auto;
+}
+
+.hero {
+  padding: 65px 55px;
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at 85% 20%, #8b5cf677, transparent 40%),
+    linear-gradient(115deg,#24183d,#171326 65%,#30204c);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "♫";
+  position: absolute;
+  right: 9%;
+  top: -50px;
+  font-size: 300px;
+  color: #ffffff0b;
+  transform: rotate(15deg);
+}
+
+.eyebrow {
+  color: #c4b5fd;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(36px,6vw,65px);
+  line-height: 1.08;
+  letter-spacing: -3px;
+  margin: 20px 0;
+}
+
+.hero p {
+  color: #b6adc9;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+
+.primary {
+  background: var(--purple);
+  color: #171020;
+  border-radius: 30px;
+  padding: 13px 25px;
+  font-weight: 700;
+  margin-top: 20px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 45px 0 20px;
+}
+
+.section-title h2 { font-size: 21px; }
+.section-title span { color: var(--muted); font-size: 12px; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+}
+
+.card {
+  background: var(--panel);
+  padding: 13px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: .25s;
+  min-width: 0;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  background: #211d2d;
+}
+
+.cover {
+  aspect-ratio: 1;
+  border-radius: 11px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 65px;
+  margin-bottom: 15px;
+  box-shadow: inset 0 0 35px #0003;
+}
+
+.c1 { background: linear-gradient(135deg,#ef8cbd,#7548a5); }
+.c2 { background: linear-gradient(135deg,#f6b85d,#b84c47); }
+.c3 { background: linear-gradient(135deg,#52a9a9,#253c68); }
+.c4 { background: linear-gradient(135deg,#a18be9,#413a80); }
+
+.card h3 { font-size: 14px; margin: 5px 0; }
+.card p { font-size: 12px; color: var(--muted); margin: 0; }
+
+.search {
+  background: var(--panel);
+  border: 1px solid #302b3d;
+  border-radius: 30px;
+  padding: 13px 18px;
+  color: white;
+  width: 250px;
+  outline: none;
+}
+
+.search:focus { border-color: var(--purple); }
+
+.upload {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel);
+  border: 1px dashed #50456d;
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 35px;
+  gap: 15px;
+}
+
+.upload p { color: var(--muted); font-size: 12px; }
+
+.upload label {
+  background: #29213a;
+  color: #d7c8ff;
+  padding: 12px 18px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#fileInput { display: none; }
+
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 85px;
+  background: #17141f;
+  border-top: 1px solid #302b3a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  z-index: 10;
+  gap: 20px;
+}
+
+.now { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mini-cover {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  background: linear-gradient(135deg,#a78bfa,#43256d);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+.now h4 { font-size: 12px; margin: 0 0 5px; }
+.now p { font-size: 10px; color: var(--muted); margin: 0; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.play {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--purple);
+  font-size: 17px;
+}
+
+.control-btn {
+  background: none;
+  color: #ddd5ed;
+  font-size: 19px;
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 25%;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+input[type=range] {
+  accent-color: var(--purple);
+  width: 100%;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  color: #625c70;
+  font-size: 11px;
+  margin: 65px 0 20px;
+}
+
+@media(max-width:750px) {
+  nav { display: none; }
+  .container { width: 90%; margin-top: 25px; }
+  .hero { padding: 40px 25px; }
+  .cards { grid-template-columns: repeat(2,1fr); gap: 12px; }
+  .search { width: 145px; }
+  .upload { align-items: flex-start; flex-direction: column; }
+  .player { padding: 0 15px; height: 80px; gap: 10px; }
+  .controls { gap: 10px; }
+  .timeline { width: 25%; }
+  .timeline span { display: none; }
+  .now { flex: 1; }
+  .now h4 { max-width: 100px; overflow: hidden; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Musik<span>Box.</span></div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#discover">Discover</a>
+    <a href="#library">My Library</a>
+  </nav>
+  <input class="search" id="search" placeholder="⌕  Search music...">
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="eyebrow">WELCOME TO MUSIKBOX</div>
+    <h1>Feel the music.<br>Live the moment.</h1>
+    <p>Your personal music space.<br>
+       Discover sounds, create memories.</p>
+    <button class="primary" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">
+      Explore Music →
+    </button>
+  </section>
+
+  <div class="section-title" id="discover">
+    <h2>Discover your vibe ✨</h2>
+    <span>CURATED FOR YOU</span>
+  </div>
+
+  <section class="cards" id="cards">
+    <article class="card" data-name="Dreamscape">
+      <div class="cover c1">🌌</div>
+      <h3>Dreamscape</h3>
+      <p>Ambient · Chill</p>
+    </article>
+    <article class="card" data-name="Golden Hour">
+      <div class="cover c2">🌅</div>
+      <h3>Golden Hour</h3>
+      <p>Indie · Sunset</p>
+    </article>
+    <article class="card" data-name="Ocean Eyes">
+      <div class="cover c3">🌊</div>
+      <h3>Ocean Eyes</h3>
+      <p>Electronic · Deep</p>
+    </article>
+    <article class="card" data-name="Midnight">
+      <div class="cover c4">🌙</div>
+      <h3>Midnight</h3>
+      <p>Lo-fi · Night</p>
+    </article>
+  </section>
+
+  <div class="section-title" id="library">
+    <h2>Your Library 🎧</h2>
+    <span>YOUR MUSIC, YOUR RULES</span>
+  </div>
+
+  <div class="upload">
+    <div>
+      <strong>Bring your own music.</strong>
+      <p>Import audio files from your device and enjoy your collection.</p>
+    </div>
+    <label for="fileInput">＋ Import Music</label>
+    <input type="file" id="fileInput" accept="audio/*" multiple>
+  </div>
+
+  <div id="trackList"></div>
+
+  <footer>
+    <div class="logo">Musik<span>Box.</span></div>
+    <p>Made for music lovers. © 2026 MusikBox.</p>
+    <p>Your music. Your space. Your moment.</p>
+  </footer>
+
+</main>
+
+<div class="player">
+  <div class="now">
+    <div class="mini-cover">♫</div>
+    <div>
+      <h4 id="trackName">No track selected</h4>
+      <p id="artist">Import your music to start</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="control-btn" onclick="previous()">⏮</button>
+    <button class="play" id="playBtn" onclick="togglePlay()">▶</button>
+    <button class="control-btn" onclick="next()">⏭</button>
+  </div>
+
+  <div class="timeline">
+    <span id="currentTime">0:00</span>
+    <input type="range" id="progress" min="0" max="100" value="0">
+    <span id="duration">0:00</span>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const audio = document.getElementById('audio');
+const fileInput = document.getElementById('fileInput');
+const trackList = document.getElementById('trackList');
+const playBtn = document.getElementById('playBtn');
+const progress = document.getElementById('progress');
+
+let tracks = [];
+let current = 0;
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return m + ':' + String(s).padStart(2,'0');
+}
+
+function render() {
+  trackList.innerHTML = '';
+  tracks.forEach((track,i) => {
+    const item = document.createElement('div');
+    item.style.cssText = `
+      display:flex;align-items:center;gap:15px;
+      padding:15px;background:#15131e;
+      border-radius:12px;margin-top:10px;cursor:pointer;
+    `;
+    const cover = document.createElement('div');
+    cover.textContent = '🎵';
+    cover.style.fontSize = '25px';
+    const name = document.createElement('div');
+    name.textContent = track.name;
+    name.style.cssText = 'font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    const play = document.createElement('span');
+    play.textContent = i === current && !audio.paused ? '♫' : '▶';
+    play.style.color = '#a78bfa';
+    item.append(cover,name,play);
+    item.onclick = () => loadTrack(i);
+    trackList.appendChild(item);
+  });
+}
+
+function loadTrack(index) {
+  current = index;
+  audio.src = tracks[current].url;
+  document.getElementById('trackName').textContent = tracks[current].name;
+  document.getElementById('artist').textContent = 'Local audio';
+  audio.play().then(() => {
+    playBtn.textContent = 'Ⅱ';
+    render();
+  }).catch(() => {
+    playBtn.textContent = '▶';
+  });
+  render();
+}
+
+function togglePlay() {
+  if (!tracks.length) {
+    fileInput.click();
+    return;
+  }
+  if (audio.paused) {
+    audio.play();
+    playBtn.textContent = 'Ⅱ';
+  } else {
+    audio.pause();
+    playBtn.textContent = '▶';
+  }
+  render();
+}
+
+function next() {
+  if (tracks.length) loadTrack((current + 1) % tracks.length);
+}
+
+function previous() {
+  if (tracks.length) loadTrack((current - 1 + tracks.length) % tracks.length);
+}
+
+fileInput.addEventListener('change', e => {
+  const files = [...e.target.files];
+  files.forEach(file => {
+    tracks.push({
+      name: file.name.replace(/\.[^/.]+$/, ''),
+      url: URL.createObjectURL(file)
+    });
+  });
+  if (tracks.length && !audio.src) loadTrack(0);
+  render();
+  fileInput.value = '';
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (audio.duration) {
+    progress.value = audio.currentTime / audio.duration * 100;
+    document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
+    document.getElementById('duration').textContent = formatTime(audio.duration);
+  }
+});
+
+progress.addEventListener('input', () => {
+  if (audio.duration) audio.currentTime = progress.value / 100 * audio.duration;
+});
+
+audio.addEventListener('ended', next);
+audio.addEventListener('pause', () => {
+  playBtn.textContent = '▶';
+  render();
+});
+audio.addEventListener('play', () => {
+  playBtn.textContent = 'Ⅱ';
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.card').forEach(card => {
+    card.style.display = card.dataset.name.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+
+</body>
+</html>
