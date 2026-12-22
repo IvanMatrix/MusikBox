@@ -1,472 +1,163 @@
-<!--
-  Blogger Component: OMR MusicXML Piano Visualizer
-  Source: TUDM.musicxml | Audiveris/HOMR output
-  30 measures, piano grand staff, 4/4.
--->
-
+<!-- Blogger 组件：Трава у дома / 屋旁的青草（47 小节钢琴版） -->
 <div class="ssp-app">
-  <style>
-    /* 局部作用域与全局隔离，防止干扰 Blogger 主题 */
-    .ssp-app {
-      --ssp-bg-color: #121319;
-      --ssp-panel-bg: #1a1c24;
-      --ssp-accent-red: #ff3b30;
-      --ssp-accent-gold: #ffcc00;
-      --ssp-accent-cyan: #00d2ff;
-      --ssp-text-main: #f0f2f5;
-      --ssp-text-muted: #8a90a2;
-      --ssp-border-color: #2e3240;
-
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      color: var(--ssp-text-main);
-      margin: 2em 0;
-    }
-
-    .ssp-app * {
-      box-sizing: border-box;
-    }
-
-    .ssp-container {
-      background: var(--ssp-panel-bg);
-      border: 1px solid var(--ssp-border-color);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-    }
-
-    .ssp-header {
-      border-bottom: 1px solid var(--ssp-border-color);
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-    }
-
-    .ssp-title {
-      font-size: 1.35rem;
-      color: var(--ssp-text-main);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .ssp-badge {
-      font-size: 0.75rem;
-      background: var(--ssp-accent-red);
-      color: #fff;
-      padding: 2px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .ssp-subtitle {
-      font-size: 0.88rem;
-      color: var(--ssp-text-muted);
-      margin-top: 6px;
-      margin-bottom: 0;
-    }
-
-    .ssp-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 20px;
-      background: rgba(0,0,0,0.25);
-      padding: 12px 16px;
-      border-radius: 8px;
-    }
-
-    .ssp-btn-primary {
-      background: linear-gradient(135deg, var(--ssp-accent-red), #b30000);
-      color: #ffffff !important;
-      border: none;
-      padding: 10px 20px;
-      font-weight: bold;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-    }
-
-    .ssp-btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.4);
-    }
-
-    .ssp-tempo-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--ssp-text-muted);
-      margin-left: auto;
-    }
-
-    .ssp-tempo-control input[type="range"] {
-      accent-color: var(--ssp-accent-gold);
-      cursor: pointer;
-    }
-
-    .ssp-canvas-card {
-      background: #0f1015;
-      border: 1px solid var(--ssp-border-color);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .ssp-canvas-card h3 {
-      font-size: 0.85rem;
-      color: var(--ssp-text-muted);
-      margin-top: 0;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .ssp-legend {
-      display: flex;
-      gap: 14px;
-      font-size: 0.8rem;
-    }
-
-    .ssp-legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ssp-legend-color {
-      width: 12px;
-      height: 12px;
-      border-radius: 2px;
-    }
-
-    .ssp-canvas-card canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: #090a0d;
-      border-radius: 4px;
-    }
-
-    /* 当前 4 小节一页的小节显示 */
-    .ssp-chord-display {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .ssp-chord-box {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--ssp-border-color);
-      border-radius: 6px;
-      padding: 10px;
-      text-align: center;
-      transition: all 0.2s ease;
-    }
-
-    .ssp-chord-box.active {
-      border-color: var(--ssp-accent-gold);
-      background: rgba(255, 204, 0, 0.1);
-    }
-
-    .ssp-chord-name {
-      font-size: 0.95rem;
-      font-weight: bold;
-      color: var(--ssp-accent-gold);
-      margin-bottom: 2px;
-    }
-
-    .ssp-chord-notes {
-      font-size: 0.78rem;
-      color: var(--ssp-text-muted);
-      letter-spacing: 1px;
-    }
-
-    .ssp-foot {
-      font-size: 0.78rem;
-      color: var(--ssp-text-muted);
-      margin: 0;
-    }
-  </style>
-
-  <div class="ssp-container">
-    <div class="ssp-header">
-      <h3 class="ssp-title">
-        OMR 钢琴谱 · 乐谱与旋律线可视化
-        <span class="ssp-badge">PIANO · 4/4</span>
-      </h3>
-      <p class="ssp-subtitle">TUDM.musicxml · 钢琴双谱表 · 4/4 · 30 小节 · 速度参考 ♩=100（需核对）</p>
-    </div>
-
-    <div class="ssp-controls">
-      <button id="abPlayBtn" class="ssp-btn-primary">
-        <svg id="abPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        <span id="abPlayText">播放乐谱 (Play Score)</span>
-      </button>
-
-      <div class="ssp-tempo-control" style="margin-left:0">
-        <label for="abTimbre">音色</label>
-        <select id="abTimbre"><option value="piano">钢琴音色</option><option value="string">弦乐音色</option></select>
-      </div>
-
-      <div class="ssp-tempo-control">
-        <label for="abBpmSlider">♩ = <span id="abBpmVal">100</span></label>
-        <input type="range" id="abBpmSlider" min="40" max="180" value="100">
-      </div>
-    </div>
-
-    <!-- 当前页 4 个小节（每页 4 小节，共 9 页） -->
-    <div class="ssp-chord-display" id="abBarDisplay"></div>
-
-    <!-- 钢琴卷帘画布 -->
-    <div class="ssp-canvas-card">
-      <h3>
-        琴谱卷帘 (Piano Roll)
-        <div class="ssp-legend">
-          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV0" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-cyan);"></div>高音谱表 / 右手</label>
-          <label class="ssp-legend-item" style="cursor:pointer"><input type="checkbox" id="abV1" checked><div class="ssp-legend-color" style="background: var(--ssp-accent-gold);"></div>低音谱表 / 左手</label>
-        </div>
-      </h3>
-      <canvas id="abPianoRollCanvas" width="850" height="380"></canvas>
-    </div>
-
-    <p class="ssp-foot">音符与时值来自上传的 MusicXML；高音谱表与低音谱表分别显示为右手、左手。识别文件共 30 小节、308 个带音高音符事件及 16 个休止符事件；播放时已合并延音线。文件标题记录 J = 100，但未提供明确的节拍器速度标记，因此播放速度 100 BPM 仅作为可调整的初始参考。OMR 结果仍建议对照原谱校对。</p>
-  </div>
-
-  <script>
-    (function() {
-      // 数据直接来自 TUDM.musicxml；时间单位为十六分音符。
-      // v=0：高音谱表/右手；v=1：低音谱表/左手。
-      const SPB = 16, BPP = 4, PAGE = SPB * BPP;
-      const TOTAL_BARS = 30;
-      const TOTAL = TOTAL_BARS * SPB;
-      const BASE = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
-      const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-      const VCOL = ['#00d2ff', '#ffcc00'];
-
-      const events = [{"v":0,"midi":64,"start":12,"dur":2,"g":0.13,"bar":1},{"v":0,"midi":60,"start":12,"dur":2,"g":0.13,"bar":1},{"v":0,"midi":67,"start":14,"dur":2,"g":0.13,"bar":1},{"v":0,"midi":62,"start":14,"dur":2,"g":0.13,"bar":1},{"v":0,"midi":64,"start":16,"dur":8,"g":0.13,"bar":2},{"v":0,"midi":69,"start":16,"dur":8,"g":0.13,"bar":2},{"v":0,"midi":67,"start":24,"dur":2,"g":0.13,"bar":2},{"v":0,"midi":62,"start":24,"dur":2,"g":0.13,"bar":2},{"v":0,"midi":69,"start":26,"dur":2,"g":0.13,"bar":2},{"v":0,"midi":67,"start":28,"dur":2,"g":0.13,"bar":2},{"v":0,"midi":64,"start":30,"dur":14,"g":0.13,"bar":2},{"v":0,"midi":60,"start":30,"dur":14,"g":0.13,"bar":2},{"v":1,"midi":48,"start":16,"dur":4,"g":0.17,"bar":2},{"v":1,"midi":48,"start":20,"dur":4,"g":0.17,"bar":2},{"v":1,"midi":43,"start":24,"dur":4,"g":0.17,"bar":2},{"v":1,"midi":43,"start":28,"dur":4,"g":0.17,"bar":2},{"v":0,"midi":57,"start":44,"dur":2,"g":0.13,"bar":3},{"v":0,"midi":55,"start":46,"dur":2,"g":0.13,"bar":3},{"v":0,"midi":60,"start":46,"dur":2,"g":0.13,"bar":3},{"v":1,"midi":45,"start":32,"dur":4,"g":0.17,"bar":3},{"v":1,"midi":45,"start":36,"dur":4,"g":0.17,"bar":3},{"v":1,"midi":45,"start":40,"dur":4,"g":0.17,"bar":3},{"v":1,"midi":45,"start":44,"dur":4,"g":0.17,"bar":3},{"v":0,"midi":62,"start":48,"dur":8,"g":0.13,"bar":4},{"v":0,"midi":57,"start":48,"dur":8,"g":0.13,"bar":4},{"v":0,"midi":55,"start":56,"dur":2,"g":0.13,"bar":4},{"v":0,"midi":59,"start":56,"dur":2,"g":0.13,"bar":4},{"v":0,"midi":55,"start":58,"dur":2,"g":0.13,"bar":4},{"v":0,"midi":52,"start":60,"dur":2,"g":0.13,"bar":4},{"v":0,"midi":57,"start":62,"dur":10,"g":0.13,"bar":4},{"v":1,"midi":38,"start":48,"dur":4,"g":0.17,"bar":4},{"v":1,"midi":38,"start":52,"dur":4,"g":0.17,"bar":4},{"v":1,"midi":40,"start":56,"dur":4,"g":0.17,"bar":4},{"v":1,"midi":40,"start":60,"dur":4,"g":0.17,"bar":4},{"v":0,"midi":67,"start":76,"dur":2,"g":0.13,"bar":5},{"v":0,"midi":67,"start":78,"dur":2,"g":0.13,"bar":5},{"v":0,"midi":64,"start":76,"dur":4,"g":0.13,"bar":5},{"v":0,"midi":62,"start":76,"dur":4,"g":0.13,"bar":5},{"v":0,"midi":62,"start":78,"dur":2,"g":0.13,"bar":5},{"v":1,"midi":45,"start":64,"dur":4,"g":0.17,"bar":5},{"v":1,"midi":45,"start":68,"dur":4,"g":0.17,"bar":5},{"v":1,"midi":45,"start":72,"dur":4,"g":0.17,"bar":5},{"v":1,"midi":47,"start":76,"dur":4,"g":0.17,"bar":5},{"v":0,"midi":64,"start":80,"dur":8,"g":0.13,"bar":6},{"v":0,"midi":69,"start":80,"dur":8,"g":0.13,"bar":6},{"v":0,"midi":67,"start":88,"dur":2,"g":0.13,"bar":6},{"v":0,"midi":62,"start":88,"dur":2,"g":0.13,"bar":6},{"v":0,"midi":69,"start":90,"dur":2,"g":0.13,"bar":6},{"v":0,"midi":67,"start":92,"dur":2,"g":0.13,"bar":6},{"v":0,"midi":67,"start":94,"dur":4,"g":0.13,"bar":6},{"v":0,"midi":72,"start":94,"dur":4,"g":0.13,"bar":6},{"v":1,"midi":48,"start":80,"dur":4,"g":0.17,"bar":6},{"v":1,"midi":48,"start":84,"dur":4,"g":0.17,"bar":6},{"v":1,"midi":43,"start":88,"dur":4,"g":0.17,"bar":6},{"v":1,"midi":43,"start":92,"dur":4,"g":0.17,"bar":6},{"v":0,"midi":64,"start":98,"dur":10,"g":0.13,"bar":7},{"v":0,"midi":69,"start":98,"dur":10,"g":0.13,"bar":7},{"v":0,"midi":57,"start":108,"dur":2,"g":0.13,"bar":7},{"v":0,"midi":55,"start":110,"dur":2,"g":0.13,"bar":7},{"v":0,"midi":60,"start":110,"dur":2,"g":0.13,"bar":7},{"v":1,"midi":45,"start":96,"dur":4,"g":0.17,"bar":7},{"v":1,"midi":45,"start":100,"dur":4,"g":0.17,"bar":7},{"v":1,"midi":45,"start":104,"dur":4,"g":0.17,"bar":7},{"v":1,"midi":45,"start":108,"dur":4,"g":0.17,"bar":7},{"v":0,"midi":62,"start":112,"dur":8,"g":0.13,"bar":8},{"v":0,"midi":57,"start":112,"dur":8,"g":0.13,"bar":8},{"v":0,"midi":55,"start":120,"dur":2,"g":0.13,"bar":8},{"v":0,"midi":59,"start":120,"dur":2,"g":0.13,"bar":8},{"v":0,"midi":55,"start":122,"dur":2,"g":0.13,"bar":8},{"v":0,"midi":52,"start":124,"dur":2,"g":0.13,"bar":8},{"v":0,"midi":57,"start":126,"dur":4,"g":0.13,"bar":8},{"v":1,"midi":38,"start":112,"dur":4,"g":0.17,"bar":8},{"v":1,"midi":38,"start":116,"dur":4,"g":0.17,"bar":8},{"v":1,"midi":40,"start":120,"dur":4,"g":0.17,"bar":8},{"v":1,"midi":40,"start":124,"dur":4,"g":0.17,"bar":8},{"v":0,"midi":60,"start":130,"dur":2,"g":0.13,"bar":9},{"v":0,"midi":59,"start":132,"dur":2,"g":0.13,"bar":9},{"v":0,"midi":60,"start":134,"dur":2,"g":0.13,"bar":9},{"v":0,"midi":57,"start":136,"dur":2,"g":0.13,"bar":9},{"v":0,"midi":60,"start":138,"dur":2,"g":0.13,"bar":9},{"v":0,"midi":59,"start":140,"dur":2,"g":0.13,"bar":9},{"v":0,"midi":60,"start":142,"dur":2,"g":0.13,"bar":9},{"v":1,"midi":45,"start":128,"dur":14,"g":0.17,"bar":9},{"v":1,"midi":52,"start":142,"dur":2,"g":0.17,"bar":9},{"v":0,"midi":57,"start":144,"dur":2,"g":0.13,"bar":10},{"v":0,"midi":59,"start":146,"dur":2,"g":0.13,"bar":10},{"v":0,"midi":60,"start":148,"dur":2,"g":0.13,"bar":10},{"v":0,"midi":64,"start":150,"dur":6,"g":0.13,"bar":10},{"v":0,"midi":64,"start":158,"dur":2,"g":0.13,"bar":10},{"v":1,"midi":45,"start":144,"dur":16,"g":0.17,"bar":10},{"v":0,"midi":72,"start":160,"dur":2,"g":0.13,"bar":11},{"v":0,"midi":72,"start":162,"dur":2,"g":0.13,"bar":11},{"v":0,"midi":74,"start":164,"dur":1,"g":0.13,"bar":11},{"v":0,"midi":72,"start":165,"dur":1,"g":0.13,"bar":11},{"v":0,"midi":71,"start":166,"dur":4,"g":0.13,"bar":11},{"v":0,"midi":69,"start":170,"dur":2,"g":0.13,"bar":11},{"v":0,"midi":69,"start":172,"dur":2,"g":0.13,"bar":11},{"v":0,"midi":64,"start":174,"dur":2,"g":0.13,"bar":11},{"v":1,"midi":45,"start":160,"dur":16,"g":0.17,"bar":11},{"v":0,"midi":72,"start":176,"dur":2,"g":0.13,"bar":12},{"v":0,"midi":72,"start":178,"dur":2,"g":0.13,"bar":12},{"v":0,"midi":74,"start":180,"dur":1,"g":0.13,"bar":12},{"v":0,"midi":72,"start":181,"dur":1,"g":0.13,"bar":12},{"v":0,"midi":71,"start":182,"dur":4,"g":0.13,"bar":12},{"v":0,"midi":69,"start":186,"dur":2,"g":0.13,"bar":12},{"v":0,"midi":69,"start":188,"dur":2,"g":0.13,"bar":12},{"v":0,"midi":64,"start":190,"dur":2,"g":0.13,"bar":12},{"v":1,"midi":43,"start":176,"dur":16,"g":0.17,"bar":12},{"v":0,"midi":72,"start":192,"dur":2,"g":0.13,"bar":13},{"v":0,"midi":72,"start":194,"dur":2,"g":0.13,"bar":13},{"v":0,"midi":74,"start":196,"dur":1,"g":0.13,"bar":13},{"v":0,"midi":72,"start":197,"dur":1,"g":0.13,"bar":13},{"v":0,"midi":71,"start":198,"dur":4,"g":0.13,"bar":13},{"v":0,"midi":69,"start":202,"dur":2,"g":0.13,"bar":13},{"v":0,"midi":68,"start":204,"dur":2,"g":0.13,"bar":13},{"v":0,"midi":69,"start":206,"dur":2,"g":0.13,"bar":13},{"v":1,"midi":41,"start":192,"dur":16,"g":0.17,"bar":13},{"v":0,"midi":71,"start":208,"dur":8,"g":0.13,"bar":14},{"v":0,"midi":62,"start":222,"dur":2,"g":0.13,"bar":14},{"v":1,"midi":43,"start":208,"dur":16,"g":0.17,"bar":14},{"v":0,"midi":72,"start":224,"dur":2,"g":0.13,"bar":15},{"v":0,"midi":71,"start":226,"dur":2,"g":0.13,"bar":15},{"v":0,"midi":74,"start":228,"dur":1,"g":0.13,"bar":15},{"v":0,"midi":72,"start":229,"dur":1,"g":0.13,"bar":15},{"v":0,"midi":72,"start":230,"dur":4,"g":0.13,"bar":15},{"v":0,"midi":71,"start":234,"dur":2,"g":0.13,"bar":15},{"v":0,"midi":71,"start":236,"dur":2,"g":0.13,"bar":15},{"v":0,"midi":62,"start":238,"dur":2,"g":0.13,"bar":15},{"v":1,"midi":38,"start":224,"dur":16,"g":0.17,"bar":15},{"v":0,"midi":72,"start":240,"dur":2,"g":0.13,"bar":16},{"v":0,"midi":71,"start":242,"dur":2,"g":0.13,"bar":16},{"v":0,"midi":74,"start":244,"dur":1,"g":0.13,"bar":16},{"v":0,"midi":72,"start":245,"dur":1,"g":0.13,"bar":16},{"v":0,"midi":72,"start":246,"dur":4,"g":0.13,"bar":16},{"v":0,"midi":71,"start":250,"dur":2,"g":0.13,"bar":16},{"v":0,"midi":71,"start":252,"dur":2,"g":0.13,"bar":16},{"v":0,"midi":64,"start":254,"dur":2,"g":0.13,"bar":16},{"v":1,"midi":38,"start":240,"dur":16,"g":0.17,"bar":16},{"v":0,"midi":74,"start":256,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":72,"start":258,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":72,"start":260,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":71,"start":262,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":74,"start":264,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":72,"start":266,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":71,"start":268,"dur":2,"g":0.13,"bar":17},{"v":0,"midi":69,"start":270,"dur":2,"g":0.13,"bar":17},{"v":1,"midi":40,"start":256,"dur":16,"g":0.17,"bar":17},{"v":0,"midi":69,"start":272,"dur":8,"g":0.13,"bar":18},{"v":0,"midi":76,"start":286,"dur":2,"g":0.13,"bar":18},{"v":1,"midi":45,"start":272,"dur":8,"g":0.17,"bar":18},{"v":1,"midi":45,"start":280,"dur":4,"g":0.17,"bar":18},{"v":1,"midi":47,"start":284,"dur":4,"g":0.17,"bar":18},{"v":0,"midi":76,"start":288,"dur":2,"g":0.13,"bar":19},{"v":0,"midi":74,"start":290,"dur":2,"g":0.13,"bar":19},{"v":0,"midi":74,"start":292,"dur":2,"g":0.13,"bar":19},{"v":0,"midi":72,"start":294,"dur":1,"g":0.13,"bar":19},{"v":0,"midi":72,"start":295,"dur":3,"g":0.13,"bar":19},{"v":0,"midi":74,"start":298,"dur":2,"g":0.13,"bar":19},{"v":0,"midi":74,"start":300,"dur":2,"g":0.13,"bar":19},{"v":0,"midi":76,"start":302,"dur":2,"g":0.13,"bar":19},{"v":1,"midi":45,"start":288,"dur":16,"g":0.17,"bar":19},{"v":0,"midi":76,"start":304,"dur":2,"g":0.13,"bar":20},{"v":0,"midi":74,"start":306,"dur":2,"g":0.13,"bar":20},{"v":0,"midi":74,"start":308,"dur":2,"g":0.13,"bar":20},{"v":0,"midi":72,"start":310,"dur":1,"g":0.13,"bar":20},{"v":0,"midi":72,"start":311,"dur":3,"g":0.13,"bar":20},{"v":0,"midi":74,"start":314,"dur":2,"g":0.13,"bar":20},{"v":0,"midi":74,"start":316,"dur":2,"g":0.13,"bar":20},{"v":0,"midi":76,"start":318,"dur":2,"g":0.13,"bar":20},{"v":1,"midi":36,"start":304,"dur":16,"g":0.17,"bar":20},{"v":0,"midi":77,"start":320,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":76,"start":322,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":76,"start":324,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":74,"start":326,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":74,"start":328,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":72,"start":330,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":71,"start":332,"dur":2,"g":0.13,"bar":21},{"v":0,"midi":69,"start":334,"dur":2,"g":0.13,"bar":21},{"v":1,"midi":38,"start":320,"dur":16,"g":0.17,"bar":21},{"v":0,"midi":71,"start":336,"dur":8,"g":0.13,"bar":22},{"v":0,"midi":65,"start":350,"dur":2,"g":0.13,"bar":22},{"v":1,"midi":43,"start":336,"dur":16,"g":0.17,"bar":22},{"v":0,"midi":74,"start":352,"dur":2,"g":0.13,"bar":23},{"v":0,"midi":72,"start":354,"dur":2,"g":0.13,"bar":23},{"v":0,"midi":72,"start":356,"dur":2,"g":0.13,"bar":23},{"v":0,"midi":71,"start":358,"dur":1,"g":0.13,"bar":23},{"v":0,"midi":71,"start":359,"dur":3,"g":0.13,"bar":23},{"v":0,"midi":72,"start":362,"dur":2,"g":0.13,"bar":23},{"v":0,"midi":71,"start":364,"dur":2,"g":0.13,"bar":23},{"v":0,"midi":65,"start":366,"dur":2,"g":0.13,"bar":23},{"v":1,"midi":38,"start":352,"dur":16,"g":0.17,"bar":23},{"v":0,"midi":74,"start":368,"dur":2,"g":0.13,"bar":24},{"v":0,"midi":72,"start":370,"dur":2,"g":0.13,"bar":24},{"v":0,"midi":72,"start":372,"dur":2,"g":0.13,"bar":24},{"v":0,"midi":71,"start":374,"dur":1,"g":0.13,"bar":24},{"v":0,"midi":71,"start":375,"dur":3,"g":0.13,"bar":24},{"v":0,"midi":72,"start":378,"dur":2,"g":0.13,"bar":24},{"v":0,"midi":71,"start":380,"dur":2,"g":0.13,"bar":24},{"v":0,"midi":64,"start":382,"dur":2,"g":0.13,"bar":24},{"v":1,"midi":38,"start":368,"dur":16,"g":0.17,"bar":24},{"v":0,"midi":74,"start":384,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":72,"start":386,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":72,"start":388,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":71,"start":390,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":74,"start":392,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":72,"start":394,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":72,"start":396,"dur":2,"g":0.13,"bar":25},{"v":0,"midi":71,"start":398,"dur":2,"g":0.13,"bar":25},{"v":1,"midi":40,"start":384,"dur":16,"g":0.17,"bar":25},{"v":0,"midi":69,"start":400,"dur":8,"g":0.13,"bar":26},{"v":1,"midi":45,"start":400,"dur":16,"g":0.17,"bar":26},{"v":0,"midi":76,"start":416,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":72,"start":416,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":69,"start":416,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":77,"start":418,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":74,"start":418,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":69,"start":418,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":74,"start":422,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":71,"start":422,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":69,"start":422,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":76,"start":424,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":72,"start":424,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":69,"start":424,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":76,"start":428,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":72,"start":428,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":69,"start":428,"dur":2,"g":0.13,"bar":27},{"v":0,"midi":77,"start":430,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":74,"start":430,"dur":4,"g":0.13,"bar":27},{"v":0,"midi":69,"start":430,"dur":4,"g":0.13,"bar":27},{"v":1,"midi":45,"start":416,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":57,"start":418,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":45,"start":420,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":57,"start":422,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":45,"start":424,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":57,"start":426,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":45,"start":428,"dur":2,"g":0.17,"bar":27},{"v":1,"midi":57,"start":430,"dur":2,"g":0.17,"bar":27},{"v":0,"midi":74,"start":434,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":71,"start":434,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":69,"start":434,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":76,"start":438,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":72,"start":438,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":69,"start":438,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":72,"start":442,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":69,"start":442,"dur":4,"g":0.13,"bar":28},{"v":0,"midi":68,"start":446,"dur":8,"g":0.13,"bar":28},{"v":0,"midi":64,"start":446,"dur":8,"g":0.13,"bar":28},{"v":0,"midi":71,"start":446,"dur":8,"g":0.13,"bar":28},{"v":1,"midi":45,"start":432,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":57,"start":434,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":45,"start":436,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":57,"start":438,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":45,"start":440,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":57,"start":442,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":45,"start":444,"dur":2,"g":0.17,"bar":28},{"v":1,"midi":57,"start":446,"dur":2,"g":0.17,"bar":28},{"v":0,"midi":68,"start":454,"dur":10,"g":0.13,"bar":29},{"v":0,"midi":64,"start":454,"dur":10,"g":0.13,"bar":29},{"v":0,"midi":74,"start":454,"dur":10,"g":0.13,"bar":29},{"v":0,"midi":71,"start":454,"dur":10,"g":0.13,"bar":29},{"v":1,"midi":40,"start":448,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":52,"start":450,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":40,"start":452,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":52,"start":454,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":40,"start":456,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":52,"start":458,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":40,"start":460,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":52,"start":462,"dur":2,"g":0.17,"bar":29},{"v":1,"midi":40,"start":464,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":52,"start":466,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":40,"start":468,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":52,"start":470,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":40,"start":472,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":52,"start":474,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":40,"start":476,"dur":2,"g":0.17,"bar":30},{"v":1,"midi":52,"start":478,"dur":2,"g":0.17,"bar":30}];
-      const eventAt = {};
-      events.forEach(e => { (eventAt[e.start] = eventAt[e.start] || []).push(e); });
-      const BAR_COUNTS = Array.from({length: TOTAL_BARS}, (_, i) =>
-        events.filter(e => Math.floor(e.start / SPB) === i).length
-      );
-
-      const muted = [false, false];   // 高音谱表 / 低音谱表
-      let timbre = 'piano';
-      let audioCtx = null, master = null, isPlaying = false;
-      let currentStep = 0, nextNoteTime = 0, timerID = null, bpm = 100;
-      let visualQueue = [], activeStep = -1;
-
-      function initAudio() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-
-      const PARTIALS = [1,2,3,4,5,6], PAMPS = [1.0,0.55,0.28,0.16,0.08,0.04];
-      function playPiano(freq, when, dur, gv) {
-        const end = when + dur * 0.96, rel = 0.18;
-        const f = audioCtx.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.setValueAtTime(Math.min(6000, 1200 + freq * 3), when);
-        f.connect(master);
-        PARTIALS.forEach((k, i) => {
-          const fr = freq * k;
-          if (fr > 9000) return;
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(fr, when);
-          const peak = gv * 0.7 * PAMPS[i];
-          const atEnd = peak * (0.45 / (1 + 0.8 * i));
-          g.gain.setValueAtTime(0.0001, when);
-          g.gain.linearRampToValueAtTime(peak, when + 0.008);
-          g.gain.exponentialRampToValueAtTime(Math.max(atEnd, 0.0002), end);
-          g.gain.exponentialRampToValueAtTime(0.0001, end + rel);
-          o.connect(g); g.connect(f);
-          o.start(when); o.stop(end + rel + 0.05);
-        });
-      }
-      function playString(freq, when, dur, gv) {
-        const end = when + dur * 0.97;
-        const f = audioCtx.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.setValueAtTime(Math.min(4200, 900 + freq * 4), when);
-        f.Q.setValueAtTime(0.7, when);
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.0001, when);
-        g.gain.linearRampToValueAtTime(gv * 0.8, when + 0.03);
-        g.gain.setValueAtTime(gv * 0.7, Math.max(when + 0.04, end - 0.05));
-        g.gain.linearRampToValueAtTime(0.0001, end + 0.06);
-        [-6, 6].forEach(d => {
-          const o = audioCtx.createOscillator();
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(freq, when);
-          o.detune.setValueAtTime(d, when);
-          o.connect(f);
-          o.start(when); o.stop(end + 0.1);
-        });
-        f.connect(g); g.connect(master);
-      }
-
-      function scheduler() {
-        const stepDur = 60 / bpm / 4;
-        while (nextNoteTime < audioCtx.currentTime + 0.12) {
-          (eventAt[currentStep] || []).forEach(ev => {
-            if (muted[ev.v]) return;
-            const fn = timbre === 'piano' ? playPiano : playString;
-            fn(midiToFreq(ev.midi), nextNoteTime, ev.dur * stepDur, ev.g);
-          });
-          visualQueue.push({ step: currentStep, time: nextNoteTime });
-          nextNoteTime += stepDur;
-          currentStep = (currentStep + 1) % TOTAL;
-        }
-        timerID = setTimeout(scheduler, 25);
-      }
-
-      // ---------- 小节显示 ----------
-      const barDisplay = document.getElementById('abBarDisplay');
-      let shownPage = -1, shownActiveBar = -1;
-      function renderBars(page) {
-        let h = '';
-        for (let i = 0; i < BPP; i++) {
-          const b = page * BPP + i;
-          if (b >= TOTAL_BARS) {
-            h += '<div class="ssp-chord-box" style="visibility:hidden"></div>';
-            continue;
-          }
-          h += '<div class="ssp-chord-box" data-bar="' + b + '">' +
-               '<div class="ssp-chord-name">第 ' + (b + 1) + ' 小节</div>' +
-               '<div class="ssp-chord-notes">' + BAR_COUNTS[b] + ' 个音符事件</div></div>';
-        }
-        barDisplay.innerHTML = h;
-        shownPage = page;
-        shownActiveBar = -1;
-      }
-      function setActiveBar(bar) {
-        if (bar === shownActiveBar) return;
-        shownActiveBar = bar;
-        Array.prototype.forEach.call(barDisplay.children, el => {
-          el.classList.toggle('active', parseInt(el.getAttribute('data-bar'),10) === bar);
-        });
-      }
-
-      // ---------- 钢琴卷帘 ----------
-      const canvas = document.getElementById('abPianoRollCanvas');
-      const ctx = canvas.getContext('2d');
-      const MIN_MIDI = 36, MAX_MIDI = 77;
-
-      function drawPianoRoll() {
-        const w = canvas.width, h = canvas.height, L = 34;
-        const rows = MAX_MIDI - MIN_MIDI + 1, rowH = h / rows;
-        const gridW = w - L, stepW = gridW / PAGE;
-
-        if (audioCtx && isPlaying) {
-          const now = audioCtx.currentTime;
-          while (visualQueue.length && visualQueue[0].time <= now) activeStep = visualQueue.shift().step;
-        }
-        const activeBar = activeStep >= 0 ? Math.floor(activeStep / SPB) : 0;
-        const page = Math.floor(activeBar / BPP);
-        const pageStart = page * PAGE;
-        if (page !== shownPage) renderBars(page);
-        setActiveBar(activeStep >= 0 ? activeBar : -1);
-
-        ctx.clearRect(0, 0, w, h);
-        const yOf = m => h - (m - MIN_MIDI + 1) * rowH;
-
-        for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
-          const pc = m % 12, y = yOf(m);
-          ctx.fillStyle = [1,3,6,8,10].indexOf(pc) !== -1 ? '#0b0c10' : '#12141b';
-          ctx.fillRect(L, y, gridW, rowH);
-          if (pc === 0 || pc === 7) {
-            ctx.fillStyle = '#8a90a2'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText(NAMES[pc] + (Math.floor(m/12) - 1), 4, y + rowH - 1);
-          }
-          if (pc === 0) {
-            ctx.strokeStyle = '#2b3042'; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(L, y + rowH); ctx.lineTo(w, y + rowH); ctx.stroke();
-          }
-        }
-        for (let s = 0; s <= PAGE; s++) {
-          const x = L + s * stepW;
-          if (s % SPB === 0) { ctx.strokeStyle = '#3b4055'; ctx.lineWidth = 2; }
-          else if (s % 2 === 0) { ctx.strokeStyle = '#232736'; ctx.lineWidth = 1; }
-          else { ctx.strokeStyle = '#171a24'; ctx.lineWidth = 1; }
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-          if (s % SPB === 0 && s < PAGE && page * BPP + s / SPB < TOTAL_BARS) {
-            ctx.fillStyle = '#8a90a2'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText('m.' + (page * BPP + s / SPB + 1), x + 4, 11);
-          }
-        }
-        events.forEach(ev => {
-          if (ev.start < pageStart || ev.start >= pageStart + PAGE) return;
-          const x = L + (ev.start - pageStart) * stepW + 1;
-          const y = yOf(ev.midi);
-          const len = Math.min(ev.dur, pageStart + PAGE - ev.start);
-          const nw = len * stepW - 2;
-          const on = isPlaying && activeStep >= ev.start && activeStep < ev.start + ev.dur;
-          ctx.globalAlpha = muted[ev.v] ? 0.15 : 1;
-          ctx.fillStyle = on ? '#ffffff' : VCOL[ev.v];
-          ctx.fillRect(x, y + 1, nw, Math.max(rowH - 2, 3));
-        });
-        ctx.globalAlpha = 1;
-        if (isPlaying && activeStep >= pageStart && activeStep < pageStart + PAGE) {
-          const cx = L + (activeStep - pageStart) * stepW;
-          ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx, 0, stepW, h);
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(cx, 0, 2, h);
-        }
-        requestAnimationFrame(drawPianoRoll);
-      }
-
-      // ---------- 控制 ----------
-      const playBtn = document.getElementById('abPlayBtn');
-      playBtn.addEventListener('click', () => {
-        initAudio();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        isPlaying = !isPlaying;
-        if (isPlaying) {
-          master = audioCtx.createGain();
-          master.gain.setValueAtTime(1, audioCtx.currentTime);
-          master.connect(audioCtx.destination);
-          visualQueue = []; activeStep = -1; currentStep = 0;
-          nextNoteTime = audioCtx.currentTime + 0.05;
-          scheduler();
-          playBtn.style.background = 'linear-gradient(135deg, #4cd964, #2b8a3e)';
-          document.getElementById('abPlayText').innerText = '停止 (Stop)';
-        } else {
-          clearTimeout(timerID);
-          if (master) {
-            master.gain.cancelScheduledValues(audioCtx.currentTime);
-            master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
-          }
-          visualQueue = []; activeStep = -1;
-          playBtn.style.background = 'linear-gradient(135deg, var(--ssp-accent-red), #b30000)';
-          document.getElementById('abPlayText').innerText = '播放乐谱 (Play Score)';
-        }
-      });
-      document.getElementById('abBpmSlider').addEventListener('input', e => {
-        bpm = parseInt(e.target.value, 10);
-        document.getElementById('abBpmVal').innerText = bpm;
-      });
-      document.getElementById('abTimbre').addEventListener('change', e => { timbre = e.target.value; });
-      [0,1].forEach(i => {
-        document.getElementById('abV' + i).addEventListener('change', e => { muted[i] = !e.target.checked; });
-      });
-
-      renderBars(0);
-      drawPianoRoll();
-    })();
-  </script>
+<style>
+.ssp-app{--c:#00d2ff;--g:#ffcc00;--m:#8a90a2;--b:#2e3240;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f0f2f5;background:#1a1c24;border:1px solid var(--b);border-radius:12px;padding:20px;margin:2em 0;line-height:1.6}
+.ssp-app *{box-sizing:border-box}
+.ssp-app h3{margin:0;font-size:1.3rem;color:#f0f2f5}
+.ssp-app p{font-size:.8rem;color:var(--m);margin:6px 0}
+.ssp-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#0004;padding:12px;border-radius:8px;margin:14px 0;font-size:.85rem}
+.ssp-bar button{background:#ff3b30;color:#fff;border:0;border-radius:6px;padding:10px 20px;font-weight:bold;cursor:pointer}
+.ssp-pages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.ssp-pages div{border:1px solid var(--b);border-radius:6px;padding:8px;text-align:center;font-size:.85rem;color:var(--g)}
+.ssp-pages .on{border-color:var(--g);background:#ffcc001a}
+.ssp-app canvas{width:100%;height:auto;display:block;background:#090a0d;border-radius:6px}
+</style>
+<h3>Трава у дома · 屋旁的青草</h3>
+<p>Земляне · arr. averyc1876 · 钢琴独奏 · 4/4 · 47 小节</p>
+<div class="ssp-bar">
+ <button class="play">播放乐谱</button>
+ <label>音色 <select class="tone"><option value="triangle">钢琴音色</option><option value="sawtooth">弦乐音色</option></select></label>
+ <label style="color:var(--c)"><input type="checkbox" class="h0" checked> 右手</label>
+ <label style="color:var(--g)"><input type="checkbox" class="h1" checked> 左手</label>
+ <label>速度 <input type="range" class="spd" min="50" max="150" value="100"> <span class="bpm"></span></label>
+</div>
+<div class="ssp-pages"></div>
+<canvas width="850" height="520"></canvas>
+<p>第 1–5 小节 ♩=80，第 6 小节起 ♩=125。音符依据乐谱图片人工识读，建议对照原谱校对；踏板、力度和琶音记号未做演奏处理。</p>
+<script>
+(function(){
+const root=document.currentScript.parentNode,$=s=>root.querySelector(s);
+// 写法：音.音:时值（十六分音符为 1）；r 休止；~ 延音线；/ 分声部
+const A='A3.B3.C4.E4',D='D4.F4.A4.D5',run='E4.A4.C5:2 C5:1 D5:1 C5:1',arp=' B3:2 E4:2 r:8',
+m9=D+':6 r:1 E4.G4.B4:3 G4:2 E4:2 C4~.E4~.A4~:2',
+m16=run+' B4:2 A4:3 r:4 E4:2',m20='F4.A4.C5:3 B4:1 D5:1 C5:2 C5:2 B4:1 B4:2 r:2 D4:2',
+end='r:2 A1:2 B1:2 C2:2';
+const R=[
+'A4.C5:2 B4.D5:2 C5.E5:6 C5.E5:2 D5.F5:2 C5.E5:2',
+'B4.D5:2 A4.C5:2 B4.D5:6 B4.D5:2 C5.E5:2 B4.D5:2',
+'A4.C5:2 G4.B4:2 A4.C5:6 A4.C5:2 B4.D5:2 A4.C5:2',
+'E4.B4:2 E4.A4:2 E4:8 E4~.G4~:4/r:4 B4~:12',
+'E4.G4.B4:4 E4.A4:12',
+'r:12 C4.E4:2 D4.G4:2',
+'C4.E4.G4.A4:8 B3.D4.G4:2 B3.F4.A4:2 B3.E4.G4:2 A3~.B3~.C4~.E4~:2',
+A+':8 r:2 A4:2 C5:2 D4~.F4~.A4~.D5~:2',
+m9,
+'C4.E4.A4:8 r:4 C4.E4:2 D4.G4:2',
+'C4.E4.G4.A4:8 B3.D4.G4:2 E4.A4:2 D4.G4:2 E4~.C5:2',
+'E4.A4:8 r:4 A4:2 C5:2',
+m9,
+'C4.E4.A4:8 r:8',
+'r:14 E4:2',
+m16,m16,
+run+' B4:3 A4:2 G#4:2 A4:2 D4~.A4~.B4~:2',
+'D4.A4.B4:8 r:6 D4:2',
+m20,m20,
+'E4.G#4.D5:2 C5:2 C5:1 B4:3 E4.G#4.D5:2 C5:3 B4:1 A4:2',
+'C4.E4.A4:8 r:6 E5:2',
+'E4.A4.C5.E5:2 B4.D5:2 B4.D5:2 A4.C5:1 A4.C5:2 B4.D5:1 B4.D5:4 B4.E5:2',
+'E4.G4.C5.E5:2 B4.D5:2 B4.D5:2 A4.C5:1 A4.C5:2 B4.D5:1 B4.D5:4 E5:2',
+'F4.A4.D5.F5:3 E5:1 D5:1 C5:2 D5:2 C5:3 r:2 B4:1 A4:1',
+'D4.G4.B4:8 r:6 C5:2',
+'D4.F4.A4.D5:2 A4.C5:2 C5:2 B4:1 B4~:2 C5:1 B4:2 r:2 A4.C5:2',
+'F4.A4.D5:2 A4.C5:2 C5:2 B4:1 B4~:2 C5:1 B4:2 r:2 D5:2',
+'E4.G#4.D5:2 C5:2 C5:1 B4:3 E4.G#4.D5:2 C5:3 B4:1 A4:2',
+'C4.E4.A4:8 r:4 E4:0.5 C4:0.5 B3:0.5 A3:0.5 r:2',
+'r:16',
+'E4.A4.C5.E5:2 F4.A4.D5.F5:4 F4.A4.D5:2 E4.A4.C5.E5:4 E4.A4.C5.E5:2 F4~.A4~.D5~.F5~:2',
+'F4.A4.D5.F5:2 F4.A4.D5:4 E4.A4.C5.E5:4 E4.A4.C5:4 r:2',
+'B3.E4.G#4.B4:6 E4.G#4.B4.D5:6 r:4',
+'E6:1 B5:1 G#5:1 E5:1 B5:1 G#5:1 E5:1 B4:1 G#5:1 E5:1 B4:1 G#4:1 E5:1 B4:1 G#4:1 r:1',
+'F4.A4.D5.F5:6 A4.D5:2 F4.A4.E5:4 C5:2 G#4~.D5~:2',
+'G#4.D5:2 E4.B4:4 r:4 C5:2 B4:2 E4~.A4~:2',
+'E4.A4:4 r:12',
+'E6:1 C6:1 A5:1 E5:1 C6:1 A5:1 E5:1 C5:1 A5:1 E5:1 C5:1 A4:1 E5:1 C5:1 A4:1 r:1',
+'E4.A4.C5.E5:2 F4.A4.D5.F5:4 F4.A4.D5:2 E4.A4.C5.E5:4 E4.A4.C5.E5:2 F4~.A4~.D5~.F5~:2',
+'F4.A4.D5.F5:4 F4.A4.D5:2 E4.A4.C5.E5:4 r:2 E4.A4.C5:2 B3~.E4~.G#4~.B4~:2',
+'B3.E4.G#4.B4:6 E4.G#4.B4.D5:6 r:4',
+'E6:1 B5:1 G#5:1 E5:1 B5:1 G#5:1 E5:1 B4:1 G#5:1 E5:1 B4:1 G#4:1 r:2 A4:2',
+'D4.E4.G4.A4.D5:6 C5:2 C5:4 r:2 B4:2',
+'D4.E4.G#4.A4.D5:6 r:10',
+'r:16'];
+const L=[
+'r:4 G2.C3:6 r:6','E2:2 F2:2 D2.G2:6 r:6','r:2 G2:2 E2.A2:6 r:6',
+'C2:2 D2:2 E2:8 E1~:4','E1:4 A1.E2.A2:12','r:16',
+'C2.C3:6 r:2 G1.G2:4 B1.B2:4',
+'A1.A2:6 A2:2 A1:2 A1:2 C2.C3:4',
+'D2.D3:6 D2.D3:2 E2.B2:2 E2:2 E2.E3:2 A1~.A2~:2',
+'A1.A2:6 A2:2 A1:2 A1:2 B1.B2:4',
+'C2.C3:6 r:2 G1.G2:2 E2:2 G1.G2:2 B1.B2:2',
+'A1.A2:6 A2:2 A1:2 A1:2 C2.C3:4',
+'D2.D3:6 D2.D3:2 E2:2 E3:2 E2:2 A2~.A3~:2',
+'A2.A3:6 r:8 E2:2',
+'A2:2 B2:2 C3:2 E3:1 F3:1 E3:8',
+'A2.A3:2 A3:2'+arp,'G2.G3:2 A3:2'+arp,'F2.F3:2 A3:2'+arp,
+'G2.G3:2 B3:2 C4:2 E4:2 '+end,
+'D2.D3:2 A3:2'+arp,'D3:2 A3:2 B3:2 A2:2 D3:4 D2:4',
+'E2.B2:2 E3:2'+arp,'A2.A3:2 A3:2'+arp,'A2.A3:2 A3:2'+arp,
+'C3.G3:2 A3:2'+arp,'A2.D3:2 A3:2'+arp,
+'G2.G3:2 B3:2 C4:2 E4:2 '+end,
+'D2.D3:2 A3:2 B3:2 E4:2 r:8',
+'D3:2 A3:2 B3:2 A2:2 D3:4 D2:4',
+'E2.B2:2 E3:2 B3:2 E4:2 r:8',
+'A2.A3:2 A3:2 B3:2 E4:2 r:6 E3:0.5 C3:0.5 B2:0.5 A2:0.5',
+'A1:8 r:8',
+'A1.A2:2 A1:2 A2.E3.A3:4 A1:2 A1:2 E2.A2.E3:2 A1:2',
+'A1:2 A1:2 E2.E3:2 A2.E3:2 A1:2 A1:2 C2.G2:2 D#2.C3:2',
+'D2.D3.G#3:2 E2:2 E2:2 E3.B3:2 E2:2 E2:2 E2:2 B1:2',
+'D#2:2 E2:2 E2:2 D#2:2 E2:2 E2:2 D#2:2 E2:2',
+'D2.D3:4 D2:2 D2.C3:2 D2.B2:4 D2:2 D2.B2:2',
+'E2:2 E2.E3:2 E2:2 E2.D3:4 E2.C3:2 D2.B2:2 C2.C3:2',
+'A1:2 A2:2 A1.A2:2 A2:2 A1:2 A2:2 A1:2 E2:2',
+'C3:2 C3:2 B2:2 B2:2 A2:2 A2:2 G2:2 E2.G2:2',
+'A1.A2:4 A2.E3.A3:4 A1:2 A1.A2:2 E2:2 A2:2',
+'A1:2 A1:2 B1.A2:2 B1:2 C2:2 C2:2 D2.G2:2 D2.B2:2',
+'E2:2 E2:2 E2:2 B2.E3:2 E2:2 E2:2 G#2:2 B2:2',
+'D3:2 D3:2 C3:2 C3:2 B2:2 B2:2 G#2:2 A2:2',
+'B2.D3.E3:6 r:8 D3:2/r:2 D2~:2 D2:2 D2:2 D2:2 D2:2 D2:2 D2:2',
+'B2.E3:6 r:8 D3:2/r:2 E2~:2 E2:2 E2:2 E2:2 E2:2 E2:2 E2:2',
+'r:16'];
+const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11},ev=[],bad=[];
+[R,L].forEach((hand,v)=>{const open={};hand.forEach((bar,b)=>bar.split('/').forEach(voice=>{let t=b*16;
+ voice.trim().split(/\s+/).forEach(tok=>{const[ns,d]=tok.split(':');
+  if(ns!=='r')ns.split('.').forEach(n=>{const tie=n.endsWith('~'),x=n.replace('~',''),
+   m=12*(+x.slice(-1)+1)+base[x[0]]+(x[1]==='#'?1:0);
+   let e=open[m];if(e&&e.s+e.d===t)e.d+=+d;else ev.push(e={v,s:t,d:+d,m});
+   if(tie)open[m]=e;else delete open[m];});
+  t+=+d;});
+ if(t!==(b+1)*16)bad.push(v+':'+(b+1));}));});
+if(bad.length)console.warn('时值不符',bad);
+const TOTAL=R.length*16,cv=$('canvas'),c=cv.getContext('2d'),spd=$('.spd'),btn=$('.play');
+const dur=step=>60/((step<80?80:125)*spd.value/100)/4*(step>=68&&step<80?1.3:1); // 延长记号
+let ac,out,timer,step,next,queue=[],now=-1,shown='';
+function note(e,when){const len=e.d*dur(e.s),o=ac.createOscillator(),g=ac.createGain();
+ o.type=$('.tone').value;o.frequency.value=440*2**((e.m-69)/12);
+ g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(o.type==='triangle'?.16:.05,when+.01);
+ g.gain.exponentialRampToValueAtTime(o.type==='triangle'?.02:.035,when+len);
+ g.gain.exponentialRampToValueAtTime(.0001,when+len+.12);
+ o.connect(g);g.connect(out);o.start(when);o.stop(when+len+.15);}
+function tick(){while(step<TOTAL&&next<ac.currentTime+.12){
+ ev.forEach(e=>{if(Math.floor(e.s)===step&&$('.h'+e.v).checked)note(e,next+(e.s-step)*dur(step))});
+ queue.push([step,next]);next+=dur(step);step++;}
+ if(step>=TOTAL&&ac.currentTime>next+.3)stop();else timer=setTimeout(tick,25);}
+function stop(){clearTimeout(timer);timer=0;if(out)out.disconnect();queue=[];now=-1;btn.textContent='播放乐谱';}
+btn.onclick=()=>{if(timer)return stop();ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ out=ac.createGain();out.connect(ac.destination);step=0;next=ac.currentTime+.05;btn.textContent='停止';tick();};
+function draw(){while(queue.length&&ac&&queue[0][1]<=ac.currentTime)now=queue.shift()[0];
+ const bar=now<0?0:now>>4,page=bar>>2,start=page*64,W=850,H=520,rh=H/61,sw=(W-34)/64;
+ const key=page+','+bar+','+(now<0);
+ if(key!==shown){shown=key;$('.ssp-pages').innerHTML=[0,1,2,3].map(i=>{const n=page*4+i;return n<R.length?'<div class="'+(now>=0&&n===bar?'on':'')+'">第 '+(n+1)+' 小节</div>':''}).join('');}
+ $('.bpm').textContent='speed='+Math.round((bar<5?80:125)*spd.value/100);
+ c.clearRect(0,0,W,H);c.font='10px sans-serif';
+ for(let m=28;m<=88;m++){const y=H-(m-27)*rh;c.fillStyle=[1,3,6,8,10].includes(m%12)?'#0b0c10':'#141720';c.fillRect(34,y,W,rh);
+  if(m%12===0){c.fillStyle='#8a90a2';c.fillText('C'+(m/12-1),6,y+rh);}}
+ for(let s=0;s<64;s+=2){const x=34+s*sw;c.fillStyle=s%16?'#232736':'#4b5170';c.fillRect(x,0,1,H);
+  if(s%16===0&&page*4+s/16<R.length){c.fillStyle='#8a90a2';c.fillText('m.'+(page*4+s/16+1),x+4,11);}}
+ ev.forEach(e=>{const a=Math.max(e.s,start),z=Math.min(e.s+e.d,start+64);if(z<=a)return;
+  c.globalAlpha=$('.h'+e.v).checked?1:.15;c.fillStyle=now>=e.s&&now<e.s+e.d?'#fff':e.v?'#ffcc00':'#00d2ff';
+  c.fillRect(34+(a-start)*sw+1,H-(e.m-27)*rh+1,(z-a)*sw-2,rh-2);});
+ c.globalAlpha=1;if(now>=0){c.fillStyle='#fff';c.fillRect(34+(now-start)*sw,0,2,H);}
+ requestAnimationFrame(draw);}
+draw();
+})();
+</script>
 </div>
