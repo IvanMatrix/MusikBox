@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -18,7 +17,7 @@
 </header>
 
 <main class="-container" id="cardContainer">
-    <div class="loading">Loading s...</div>
+    <div class="loading">Loading...</div>
 </main>
 
 <nav class="pagination"
@@ -37,7 +36,6 @@
 // 基础配置
 // =====================================
 
-const USERNAME = "IvanMatrix";
 const CARD_FOLDER = "html";
 const PAGE_SIZE = 4;
 
@@ -448,7 +446,7 @@ function renderPage() {
 
 
         iframe.src =
-            `https://${USERNAME.toLowerCase()}.github.io/${CARD_FOLDER}/${encodeURIComponent(file.name)}`;
+            new URL(`${CARD_FOLDER}/${encodeURIComponent(file.name)}`, document.baseURI).href;
 
 
         card.appendChild(iframe);
